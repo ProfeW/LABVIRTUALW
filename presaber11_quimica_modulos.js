@@ -89,7 +89,7 @@ window.PRESABER11_QUIMICA_MODULOS = [
         titulo: 'Velocidad de reacción y equilibrio químico',
         descripcion: 'Factores cinéticos, catalizadores, energía de activación, reversibilidad y Principio de Le Châtelier. Simulador: CineQuilibra.',
         objetivo: 'Diseñar experimentos de cinética química, explicar la acción de un catalizador y predecir desplazamientos de equilibrio.',
-        estado: 'proximamente',
+        estado: 'activo',
         scriptSrc: 'presaber11_q_m11.js'
     },
     {
@@ -97,7 +97,7 @@ window.PRESABER11_QUIMICA_MODULOS = [
         titulo: 'Ácidos, bases, escala de pH y neutralización',
         descripcion: 'Escala logarítmica de pH/pOH, ácidos y bases fuertes/débiles, indicadores visuales y titulaciones. Simulador: pH-Master.',
         objetivo: 'Interpretar tablas de viraje de indicadores, analizar diluciones de pH y explicar reacciones de neutralización cotidiana.',
-        estado: 'proximamente',
+        estado: 'activo',
         scriptSrc: 'presaber11_q_m12.js'
     },
     {
@@ -105,7 +105,7 @@ window.PRESABER11_QUIMICA_MODULOS = [
         titulo: 'Química del carbono e hidrocarburos',
         descripcion: 'Tetravalencia del carbono, alcanos, alquenos, alquinos, aromáticos, isomería y destilación del petróleo. Simulador: Carbón3D.',
         objetivo: 'Reconocer isómeros estructurales, leer fórmulas esqueléticas y relacionar longitud de cadena con el punto de ebullición.',
-        estado: 'proximamente',
+        estado: 'activo',
         scriptSrc: 'presaber11_q_m13.js'
     },
     {
@@ -113,7 +113,7 @@ window.PRESABER11_QUIMICA_MODULOS = [
         titulo: 'Grupos funcionales y reacciones orgánicas',
         descripcion: 'Alcoholes, aldehídos, cetonas, ácidos carboxílicos, ésteres, aminas, amidas y reacciones orgánicas. Simulador: OrgánicaScan.',
         objetivo: 'Identificar grupos funcionales en moléculas reales y predecir solubilidad y productos de reacciones orgánicas básicas.',
-        estado: 'proximamente',
+        estado: 'activo',
         scriptSrc: 'presaber11_q_m14.js'
     },
     {
@@ -121,7 +121,7 @@ window.PRESABER11_QUIMICA_MODULOS = [
         titulo: 'Química, Tecnología y Sociedad (CTS) e Indagación',
         descripcion: 'Lluvia ácida, efecto invernadero, tratamiento de aguas, biocombustibles y metodología científica ICFES. Simulador: EcoQuímica.',
         objetivo: 'Evaluar impactos ambientales desde la química y analizar el control de variables y validez de conclusiones científicas.',
-        estado: 'proximamente',
+        estado: 'activo',
         scriptSrc: 'presaber11_q_m15.js'
     }
 ];
