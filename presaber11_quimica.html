@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>PreSaber 11° — Química | LabVirtual W</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Fira+Code:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="presaber11_styles.css?v=20261228">
+
+    <!-- Chart.js para gráficas interactivas de simuladores y preguntas -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Firebase SDK v8 -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+</head>
+<body class="area-quimica">
+
+    <header>
+        <nav>
+            <a href="inicio.html" class="logo"><i class="fa-solid fa-flask"></i> LabVirtual W</a>
+            <ul class="menu">
+                <li><a href="inicio.html"><i class="fa-solid fa-house"></i> Inicio</a></li>
+                <li data-presaber11-menu="true">
+                    <a href="#" style="color:#00f2fe;"><i class="fa-solid fa-graduation-cap"></i> PRESABER 11 <i class="fa-solid fa-chevron-down" style="font-size: 10px;"></i></a>
+                    <ul class="submenu">
+                        <li><a href="presaber11_fisica.html"><i class="fa-solid fa-atom" style="color:#38bdf8;"></i> Física</a></li>
+                        <li><a href="presaber11_quimica.html"><i class="fa-solid fa-flask" style="color:#a855f7;"></i> Química</a></li>
+                        <li><a href="presaber11_biologia.html"><i class="fa-solid fa-leaf" style="color:#10b981;"></i> Biología</a></li>
+                    </ul>
+                </li>
+                <li><a href="resultados.html"><i class="fa-solid fa-chart-bar"></i> Calificaciones</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="ps-container">
+
+        <!-- VISTA 1: HUB COMPACTO DE LOS 15 MÓDULOS -->
+        <section id="ps-hub-view">
+            <div class="ps-hero">
+                <div>
+                    <span class="ps-badge"><i class="fa-solid fa-rocket"></i> Ruta Oficial ICFES Saber 11° • Cyber-Lab</span>
+                    <h1>PreSaber 11 — Química</h1>
+                    <p>
+                        Entrenamiento interactivo en <strong>15 módulos especializados</strong> diseñados bajo las 3 competencias oficiales del ICFES.
+                        Cada módulo integra <strong>Teoría Interactiva</strong>, <strong>Simulador Cyber-Lab (Libre + Retos)</strong>,
+                        <strong>Práctica TRI</strong> y <strong>Evaluación Formal</strong> conectada a tus calificaciones.
+                    </p>
+                    <div class="ps-comp-bar">
+                        <span class="ps-comp-pill"><i class="fa-solid fa-magnifying-glass-chart"></i> Indagación <strong>40%</strong></span>
+                        <span class="ps-comp-pill"><i class="fa-solid fa-brain"></i> Uso Comprensivo <strong>30%</strong></span>
+                        <span class="ps-comp-pill"><i class="fa-solid fa-wand-magic-sparkles"></i> Explicación de Fenómenos <strong>30%</strong></span>
+                    </div>
+                </div>
+
+                <div class="ps-stats-panel">
+                    <div class="ps-stats-row">
+                        <div class="ps-stat-box">
+                            <div class="ps-stat-val" id="stat-activos">0/15</div>
+                            <div class="ps-stat-lbl">Activos</div>
+                        </div>
+                        <div class="ps-stat-box">
+                            <div class="ps-stat-val" id="stat-completados" style="color:var(--neon-green);">0/15</div>
+                            <div class="ps-stat-lbl">Evaluados</div>
+                        </div>
+                        <div class="ps-stat-box">
+                            <div class="ps-stat-val" id="stat-promedio" style="color:var(--neon-amber);">—</div>
+                            <div class="ps-stat-lbl">Prom. TRI</div>
+                        </div>
+                    </div>
+                    <div class="ps-progress-wrap">
+                        <div class="ps-progress-head">
+                            <span>Progreso Global Química 11°</span>
+                            <strong id="progress-pct" style="color:var(--neon-cyan);">0%</strong>
+                        </div>
+                        <div class="ps-progress-track">
+                            <div class="ps-progress-fill" id="progress-fill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BARRA DE CAMBIO DE ÁREA Y BUSCADOR -->
+            <div class="ps-toolbar">
+                <div class="ps-area-switcher">
+                    <a href="presaber11_quimica.html" class="ps-area-tab active"><i class="fa-solid fa-flask" style="color:#a855f7;"></i> Química (15)</a>
+                    <a href="presaber11_fisica.html" class="ps-area-tab"><i class="fa-solid fa-atom" style="color:#38bdf8;"></i> Física (15)</a>
+                    <a href="presaber11_biologia.html" class="ps-area-tab"><i class="fa-solid fa-leaf" style="color:#10b981;"></i> Biología (15)</a>
+                </div>
+                <div class="ps-search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="ps-search-input" placeholder="Buscar módulo de Química...">
+                </div>
+            </div>
+
+            <!-- CUADRÍCULA COMPACTA DE 15 MÓDULOS -->
+            <div class="ps-modules-grid" id="ps-modules-grid"></div>
+        </section>
+
+        <!-- VISTA 2: ESPACIO DE TRABAJO DEL MÓDULO (4 FASES EN PESTAÑAS) -->
+        <section id="ps-workspace-view">
+            <div class="ps-ws-header">
+                <div class="ps-ws-title-group">
+                    <h2 id="ws-mod-title">Módulo</h2>
+                    <p id="ws-mod-obj"></p>
+                </div>
+                <button class="ps-btn-back" onclick="PreSaber11Engine.volverAlHub()">
+                    <i class="fa-solid fa-grid-2"></i> Volver a los 15 Módulos
+                </button>
+            </div>
+
+            <div class="ps-phase-tabs">
+                <button class="ps-tab-trigger active" data-fase="f1" onclick="PreSaber11Engine.cambiarFase('f1')">
+                    <i class="fa-solid fa-book-open" style="color:#38bdf8;"></i> Fase 1: Teoría y Casos
+                </button>
+                <button class="ps-tab-trigger" data-fase="f2" onclick="PreSaber11Engine.cambiarFase('f2')">
+                    <i class="fa-solid fa-microchip" style="color:#00f2fe;"></i> Fase 2: Simulador Cyber-Lab
+                </button>
+                <button class="ps-tab-trigger" data-fase="f3" onclick="PreSaber11Engine.cambiarFase('f3')">
+                    <i class="fa-solid fa-dumbbell" style="color:#f59e0b;"></i> Fase 3: Práctica (10 Preg.)
+                </button>
+                <button class="ps-tab-trigger" data-fase="f4" onclick="PreSaber11Engine.cambiarFase('f4')">
+                    <i class="fa-solid fa-file-signature" style="color:#2ecc71;"></i> Fase 4: Evaluación Formal
+                </button>
+            </div>
+
+            <div class="ps-phase-panel" id="ps-phase-panel"></div>
+        </section>
+
+    </main>
+
+    <script src="auth.js?v=20261228"></script>
+    <script src="presaber11_quimica_modulos.js?v=20261228"></script>
+    <script src="presaber11_engine.js?v=20261228"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            PreSaber11Engine.init({
+                area: 'Química',
+                areaKey: 'quimica',
+                modulos: window.PRESABER11_QUIMICA_MODULOS || []
+            });
+        });
+    </script>
+</body>
+</html>
+

@@ -43,6 +43,42 @@ document.addEventListener('DOMContentLoaded', () => {
     // 2. Modificar la Barra de Navegación
     const menu = document.querySelector('.menu');
     if (menu) {
+        // Asegurar estilos de submenú desplegable en cualquier subpágina
+        if (!document.getElementById('presaber11-nav-style')) {
+            const st = document.createElement('style');
+            st.id = 'presaber11-nav-style';
+            st.textContent = `
+                .menu li { position: relative; }
+                .menu li > .submenu {
+                    z-index: 1100; display: none; position: absolute; top: 100%; left: 0;
+                    background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(15px);
+                    min-width: 195px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12);
+                    box-shadow: 0 10px 30px rgba(0,0,0,0.55); list-style: none; padding: 6px 0;
+                }
+                .menu li:hover > .submenu { display: block; }
+                .menu li > .submenu a { padding: 10px 18px; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; }
+                .menu li > .submenu a:hover { background: rgba(255,255,255,0.1); padding-left: 22px; }
+            `;
+            document.head.appendChild(st);
+        }
+
+        // Inyectar guía PRESABER 11 si la página aún no la tiene en su HTML
+        if (!menu.querySelector('[data-presaber11-menu]')) {
+            const liPre = document.createElement('li');
+            liPre.setAttribute('data-presaber11-menu', 'true');
+            liPre.innerHTML = `
+                <a href="#" style="color: #00f2fe; border: 1px solid rgba(0, 242, 254, 0.35); background: rgba(0, 242, 254, 0.08);">
+                    <i class="fa-solid fa-graduation-cap"></i> PRESABER 11 <i class="fa-solid fa-chevron-down" style="font-size: 10px;"></i>
+                </a>
+                <ul class="submenu">
+                    <li><a href="presaber11_fisica.html"><i class="fa-solid fa-atom" style="color: #38bdf8;"></i> Física</a></li>
+                    <li><a href="presaber11_quimica.html"><i class="fa-solid fa-flask" style="color: #a855f7;"></i> Química</a></li>
+                    <li><a href="presaber11_biologia.html"><i class="fa-solid fa-leaf" style="color: #10b981;"></i> Biología</a></li>
+                </ul>
+            `;
+            menu.appendChild(liPre);
+        }
+
         if (isAuth) {
             const li = document.createElement('li');
             const rolBadge = esAdminGeneral 
@@ -221,8 +257,8 @@ window.LabAuth = {
 // ==========================================
 (function() {
     let currentPage = window.location.pathname.split('/').pop();
-    // Solo inyectar en evaluaciones o practicas (la autoevaluación se gestiona de forma aislada)
-    if((!currentPage.includes('evaluacion') && !currentPage.includes('practica')) || currentPage.includes('autoevaluacion')) return;
+    // Solo inyectar en evaluaciones o practicas (autoevaluación y presaber11 se gestionan de forma aislada)
+    if((!currentPage.includes('evaluacion') && !currentPage.includes('practica')) || currentPage.includes('autoevaluacion') || currentPage.includes('presaber11')) return;
 
     // Si ya existe firebase, solo inicializamos el listener
     if(typeof firebase !== 'undefined') {

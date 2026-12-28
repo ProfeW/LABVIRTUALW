@@ -67,6 +67,7 @@
                     <option value="Física">Física</option>
                     <option value="Química">Química</option>
                     <option value="Biología">Biología</option>
+                    <option value="PreSaber 11">PreSaber 11 (ICFES)</option>
                 </select>
             </div>
             <div class="filter-group">
@@ -121,7 +122,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <!-- Archivo de configuración local -->
-    <script src="auth.js?v=2.0"></script>
+    <script src="auth.js?v=20261228"></script>
     <script>
         if (typeof firebase !== 'undefined' && !firebase.apps.length) {
             firebase.initializeApp({
@@ -211,7 +212,9 @@
                 }
                 
                 let asignatura = "Otras Asignaturas";
-                if (lower.includes('fisica') || lower.includes('física') || lower.includes('dinámica') || lower.includes('cinemática') || lower.includes('vector') || lower.includes('newton') || lower.includes('caida') || lower.includes('hooke') || lower.includes('sonido') || lower.includes('acústica') || lower.includes('ondas')) {
+                if (data.tipo === 'presaber11_formal' || lower.includes('presaber 11')) {
+                    asignatura = "PreSaber 11";
+                } else if (lower.includes('fisica') || lower.includes('física') || lower.includes('dinámica') || lower.includes('cinemática') || lower.includes('vector') || lower.includes('newton') || lower.includes('caida') || lower.includes('hooke') || lower.includes('sonido') || lower.includes('acústica') || lower.includes('ondas')) {
                     asignatura = "Física";
                 } else if (lower.includes('quimica') || lower.includes('química') || lower.includes('balanceo') || lower.includes('reactivo') || lower.includes('organica') || lower.includes('alcano') || lower.includes('ácido') || lower.includes('solucion') || lower.includes('gases') || lower.includes('masa')) {
                     asignatura = "Química";
@@ -240,7 +243,11 @@
                 data._asignatura = asignatura;
                 data._grado = grado;
                 
-                if (temaCompleto.includes(" - ")) {
+                if (asignatura === "PreSaber 11" && temaCompleto.includes(" - ")) {
+                    const partes = temaCompleto.split(" - ");
+                    data._temaGeneral = `PreSaber 11 • ${data.area_presaber || partes[1] || 'Ciencias'}`;
+                    data._subtema = partes.slice(2).join(" - ") || partes[1] || "Evaluación Formal";
+                } else if (temaCompleto.includes(" - ")) {
                     const partes = temaCompleto.split(" - ");
                     data._temaGeneral = partes[0].replace(/\b(6|7|8|9|10|11)\b/g, '').trim();
                     data._subtema = partes[1].trim();
@@ -283,11 +290,15 @@
                 if (nota >= 4.0) notaClass = "nota-alta";
                 else if (nota >= 3.0) notaClass = "nota-media";
 
+                const badgeTRI = (typeof data.puntaje_icfes !== 'undefined')
+                    ? ` <span style="font-size:0.76rem; padding:2px 7px; border-radius:4px; background:rgba(0,242,254,0.15); color:#00f2fe; border:1px solid rgba(0,242,254,0.35); margin-left:6px; white-space:nowrap;">TRI ${data.puntaje_icfes}/100</span>`
+                    : '';
+
                 grupos[asig][gr][tem].push(`
                     <tr>
                         <td>${data.nombre || data.usuario || "Desconocido"}</td>
                         <td>${data._subtema}</td>
-                        <td><span class="${notaClass}">${nota.toFixed(1)} / 5.0</span></td>
+                        <td><span class="${notaClass}">${nota.toFixed(1)} / 5.0</span>${badgeTRI}</td>
                         <td>${fechaStr}</td>
                     </tr>
                 `);
