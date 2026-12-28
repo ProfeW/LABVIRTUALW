@@ -301,7 +301,7 @@ window.PreSaber11Engine = (function () {
         return new Promise((resolve, reject) => {
             if (modulosCargados[src]) return resolve();
             const s = document.createElement('script');
-            s.src = src + (src.includes('?') ? '&' : '?') + 'v=20261228b';
+            s.src = src + (src.includes('?') ? '&' : '?') + 'v=' + Date.now();
             s.onload = () => { modulosCargados[src] = true; resolve(); };
             s.onerror = () => reject(new Error('No se pudo cargar ' + src));
             document.head.appendChild(s);

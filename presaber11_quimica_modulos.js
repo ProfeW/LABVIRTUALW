@@ -41,7 +41,7 @@ window.PRESABER11_QUIMICA_MODULOS = [
         titulo: 'Solubilidad y curvas de solubilidad',
         descripcion: 'Soluciones insaturadas, saturadas y sobresaturadas; efecto de la temperatura en sólidos vs. gases. Simulador: SoluGraph.',
         objetivo: 'Interpretar curvas de solubilidad para calcular masas precipitadas y explicar el impacto térmico sobre gases disueltos.',
-        estado: 'proximamente',
+        estado: 'activo',
         scriptSrc: 'presaber11_q_m05.js'
     },
     {
@@ -49,7 +49,7 @@ window.PRESABER11_QUIMICA_MODULOS = [
         titulo: 'Concentración de soluciones y diluciones',
         descripcion: '%m/m, %v/v, %m/v, Molaridad (M) y diluciones (C₁V₁ = C₂V₂) con espectrofotometría visual. Simulador: MolarMix.',
         objetivo: 'Aplicar razonamiento proporcional en diluciones y evaporaciones e interpretar unidades físicas y químicas de concentración.',
-        estado: 'proximamente',
+        estado: 'activo',
         scriptSrc: 'presaber11_q_m06.js'
     },
     {
@@ -57,7 +57,7 @@ window.PRESABER11_QUIMICA_MODULOS = [
         titulo: 'Funciones químicas inorgánicas y nomenclatura',
         descripcion: 'Estados de oxidación, óxidos básicos y ácidos, hidróxidos, hidrácidos, oxácidos y sales. Simulador: Alquimia Inorgánica.',
         objetivo: 'Identificar funciones químicas inorgánicas a partir de sus fórmulas, estados de oxidación y reacciones de formación.',
-        estado: 'proximamente',
+        estado: 'activo',
         scriptSrc: 'presaber11_q_m07.js'
     },
     {
@@ -65,7 +65,7 @@ window.PRESABER11_QUIMICA_MODULOS = [
         titulo: 'Reacciones químicas y balanceo de ecuaciones',
         descripcion: 'Ley de conservación de la masa, tipos de reacciones, balanceo por tanteo y diagramas endotérmicos/exotérmicos. Simulador: ReactoBalance.',
         objetivo: 'Aplicar la conservación de la masa en sistemas abiertos y cerrados, balancear ecuaciones e interpretar perfiles energéticos.',
-        estado: 'proximamente',
+        estado: 'activo',
         scriptSrc: 'presaber11_q_m08.js'
     },
     {
@@ -73,7 +73,7 @@ window.PRESABER11_QUIMICA_MODULOS = [
         titulo: 'Estequiometría, reactivo límite y rendimiento',
         descripcion: 'Mol, masa molar, relaciones estequiométricas, reactivo límite, exceso y rendimiento porcentual. Simulador: EstequioFactory.',
         objetivo: 'Identificar el reactivo límite, calcular masa de producto y sobrante, y evaluar el rendimiento en experimentos químicos.',
-        estado: 'proximamente',
+        estado: 'activo',
         scriptSrc: 'presaber11_q_m09.js'
     },
     {
@@ -81,7 +81,7 @@ window.PRESABER11_QUIMICA_MODULOS = [
         titulo: 'Estado gaseoso y leyes de los gases',
         descripcion: 'Teoría cinético-molecular, escala Kelvin, leyes de Boyle, Charles, Gay-Lussac y gas ideal (PV = nRT). Simulador: GasesLab.',
         objetivo: 'Interpretar gráficas isotermas e isobaras y explicar fenómenos cotidianos mediante la teoría cinético-molecular.',
-        estado: 'proximamente',
+        estado: 'activo',
         scriptSrc: 'presaber11_q_m10.js'
     },
     {
