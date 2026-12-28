@@ -17,7 +17,7 @@ window.PRESABER11_QUIMICA_MODULOS = [
         titulo: 'Estructura atómica y configuración electrónica',
         descripcion: 'Modelos atómicos, número atómico (Z), número másico (A), isótopos, cationes/aniones y electrones de valencia. Simulador: Constructor Cuántico.',
         objetivo: 'Deducir partículas subatómicas en átomos neutros, iones e isótopos, y relacionar electrones de valencia con reactividad química.',
-        estado: 'proximamente',
+        estado: 'activo',
         scriptSrc: 'presaber11_q_m02.js'
     },
     {
@@ -25,7 +25,7 @@ window.PRESABER11_QUIMICA_MODULOS = [
         titulo: 'Tabla periódica y enlaces químicos',
         descripcion: 'Propiedades periódicas (radio, electronegatividad, energía de ionización) y enlaces iónico, covalente polar/apolar y metálico. Simulador: ElectroBond.',
         objetivo: 'Predecir propiedades macroscópicas y tipo de enlace a partir de la ubicación en la tabla periódica y la diferencia de electronegatividad.',
-        estado: 'proximamente',
+        estado: 'activo',
         scriptSrc: 'presaber11_q_m03.js'
     },
     {
@@ -33,7 +33,7 @@ window.PRESABER11_QUIMICA_MODULOS = [
         titulo: 'Sustancias puras, mezclas y métodos de separación',
         descripcion: 'Elementos, compuestos, mezclas homogéneas/heterogéneas y técnicas de filtración, decantación, destilación y cromatografía. Simulador: SeparaTech.',
         objetivo: 'Diseñar y evaluar procedimientos experimentales de separación de mezclas usando tablas de solubilidad, densidad y puntos de ebullición.',
-        estado: 'proximamente',
+        estado: 'activo',
         scriptSrc: 'presaber11_q_m04.js'
     },
     {
