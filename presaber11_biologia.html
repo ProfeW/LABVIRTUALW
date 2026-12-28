@@ -10,7 +10,7 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Fira+Code:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="presaber11_styles.css?v=20261228">
+    <link rel="stylesheet" href="presaber11_styles.css?v=20261228b">
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -94,9 +94,23 @@
             </div>
 
             <div class="ps-modules-grid" id="ps-modules-grid"></div>
+
+            <div class="ps-final-banner">
+                <div>
+                    <h2><i class="fa-solid fa-crown" style="color:#f59e0b;"></i> Evaluación Final Integradora — 25 Preguntas Aleatorias</h2>
+                    <p>Simulacro completo tipo ICFES Saber 11° con <strong>25 preguntas aleatorias</strong> de Biología, calificación TRI (0–100), registro en Firestore e impresión en PDF.</p>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                    <span id="final-best-badge" class="ps-mod-status soon" style="font-size:0.82rem; padding:6px 12px;">Sin presentar</span>
+                    <button class="ps-btn-primary" onclick="PreSaber11Engine.abrirEvaluacionFinal()">
+                        <i class="fa-solid fa-bolt"></i> Presentar Evaluación Final (25 Preg.)
+                    </button>
+                </div>
+            </div>
         </section>
 
         <section id="ps-workspace-view">
+            <div class="ps-print-header" id="ps-print-header"></div>
             <div class="ps-ws-header">
                 <div class="ps-ws-title-group">
                     <h2 id="ws-mod-title">Módulo</h2>
@@ -126,9 +140,9 @@
         </section>
     </main>
 
-    <script src="auth.js?v=20261228"></script>
-    <script src="presaber11_biologia_modulos.js?v=20261228"></script>
-    <script src="presaber11_engine.js?v=20261228"></script>
+    <script src="auth.js?v=20261228b"></script>
+    <script src="presaber11_biologia_modulos.js?v=20261228b"></script>
+    <script src="presaber11_engine.js?v=20261228b"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             PreSaber11Engine.init({

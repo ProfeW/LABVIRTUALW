@@ -745,3 +745,235 @@ header nav {
     .ps-stats-row { grid-template-columns: 1fr; }
 }
 
+
+
+/* ==========================================================================
+   PROGRESO POR MÓDULO, EVALUACIÓN FINAL 25P, IMÁGENES Y MODO IMPRESIÓN PDF
+   ========================================================================== */
+
+.ps-mod-prog {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 2px;
+}
+.ps-mod-prog-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+.ps-mod-prog-track {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+}
+.ps-mod-prog-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--area-accent), var(--neon-green));
+    border-radius: 999px;
+    transition: width 0.45s ease;
+}
+
+.ps-phase-btn.completada {
+    border-color: rgba(46, 204, 113, 0.55);
+    background: rgba(46, 204, 113, 0.12);
+    color: #d1fae5;
+}
+.ps-phase-check {
+    color: #2ecc71;
+    font-size: 0.7rem;
+    margin-left: 2px;
+}
+
+/* Botón Imprimir / PDF */
+.ps-btn-print {
+    background: rgba(255, 255, 255, 0.08);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 8px 16px;
+    border-radius: 9px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: 0.2s;
+}
+.ps-btn-print:hover {
+    background: rgba(0, 242, 254, 0.16);
+    border-color: var(--neon-cyan);
+    color: #fff;
+}
+
+.ps-action-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Imágenes explicativas locales */
+.ps-img-figure {
+    background: rgba(11, 15, 25, 0.85);
+    border: 1px solid rgba(0, 242, 254, 0.25);
+    border-radius: 14px;
+    overflow: hidden;
+    margin: 14px 0;
+}
+.ps-img-figure img {
+    width: 100%;
+    max-height: 290px;
+    object-fit: cover;
+    display: block;
+}
+.ps-img-figure figcaption {
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    color: #cbd5e1;
+    background: rgba(0, 0, 0, 0.45);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Banner Evaluación Final 25 Preguntas */
+.ps-final-banner {
+    margin-top: 28px;
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.16), rgba(0, 242, 254, 0.12), rgba(11, 15, 25, 0.92));
+    border: 1px solid var(--neon-cyan);
+    border-radius: 16px;
+    padding: 24px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    box-shadow: 0 10px 30px rgba(0, 242, 254, 0.12);
+}
+.ps-final-banner h2 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.ps-final-banner p {
+    font-size: 0.9rem;
+    color: #cbd5e1;
+    max-width: 720px;
+    line-height: 1.5;
+}
+
+/* Encabezado exclusivo de impresión (oculto en pantalla) */
+.ps-print-header { display: none; }
+
+/* ==========================================================================
+   ESTILOS DE IMPRESIÓN / GENERACIÓN DE PDF (@media print)
+   Despliega automáticamente TODOS los acordeones y ejemplos ocultos
+   ========================================================================== */
+@media print {
+    @page {
+        size: letter portrait;
+        margin: 14mm;
+    }
+
+    body {
+        background: #ffffff !important;
+        background-image: none !important;
+        color: #111827 !important;
+        padding: 0 !important;
+    }
+
+    header, nav, .ps-toolbar, .ps-phase-tabs, .ps-btn-back, .ps-btn-print,
+    .ps-btn-primary, .ps-sim-modebar, #ps-hub-view, .ps-final-banner,
+    button {
+        display: none !important;
+    }
+
+    #ps-workspace-view {
+        display: block !important;
+    }
+
+    .ps-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .ps-print-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid #111827;
+        padding-bottom: 10px;
+        margin-bottom: 16px;
+        font-size: 11pt;
+        color: #111827 !important;
+    }
+
+    .ps-ws-header, .ps-phase-panel, .ps-concept-card, .ps-example-accordion,
+    .ps-q-card, .ps-q-visual, .ps-tri-report, .ps-img-figure {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    /* REGLA CLAVE: abrir TODAS las pestañas/acordeones desplegables al imprimir */
+    .ps-example-accordion .ps-example-body {
+        display: block !important;
+        color: #1f2937 !important;
+        border-top: 1px solid #cbd5e1 !important;
+    }
+    .ps-example-head {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+    }
+
+    .ps-ws-title-group h2, .ps-section-title, .ps-concept-card h4,
+    .ps-q-stem, .ps-q-context, .ps-option-label, .ps-q-num,
+    h1, h2, h3, h4, p, li, span, td, th, strong, figcaption {
+        color: #111827 !important;
+        -webkit-text-fill-color: #111827 !important;
+    }
+
+    .ps-q-visual th {
+        background: #e2e8f0 !important;
+        color: #0f172a !important;
+    }
+    .ps-q-visual td, .ps-q-visual th {
+        border: 1px solid #64748b !important;
+    }
+
+    .ps-option-label {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        padding: 8px 12px !important;
+    }
+
+    .ps-img-figure img {
+        max-height: 220px !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+    }
+
+    svg {
+        max-width: 100% !important;
+        background: #0f172a !important;
+        border-radius: 8px;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+}

@@ -1,5 +1,6 @@
 /* ==========================================================================
-   PRESABER 11 - MOTOR PEDAGÓGICO, TRI (0-100) Y CONEXIÓN FIRESTORE
+   PRESABER 11 - MOTOR PEDAGÓGICO, PROGRESO FIRESTORE, TRI (0-100),
+   BANCO ALEATORIO ANTI-COPIA, IMPRESIÓN PDF Y EVALUACIÓN FINAL (25 PREG.)
    LabVirtual W - Estándar ICFES Saber 11°
    ========================================================================== */
 
@@ -16,18 +17,24 @@ window.PreSaber11Engine = (function () {
         modulos: [],
         moduloActual: null,
         faseActual: 'f1',
-        progresoUsuario: {} // { modNum: { puntaje_icfes, nivel_icfes, nota_5 } }
+        esEvaluacionFinal: false,
+        preguntasActivas: { f3: [], f4: [], final: [] },
+        // Progreso por módulo: { [modNum]: { teoria, simulador, practica, evaluacion, puntaje_icfes, nota_5 } }
+        progresoUsuario: {},
+        mejorFinal: null // { puntaje_icfes, nota_5 }
     };
 
+    const modulosCargados = {};
+
     /* ----------------------------------------------------------------------
-       1. MOTOR DE CALIFICACIÓN TIPO TRI (Escala 0 a 100 por Niveles 1 a 10)
-          - Peso por Acierto: W_L = 4.5 + L
-          - Penalización si falla L <= 4: P_L = (5 - L) * 1.5
-          - Puntaje Final: max(0, round(sum(W_aciertos) - sum(P_errores)))
+       1. MOTOR DE CALIFICACIÓN TIPO TRI (Escala 0 a 100)
+          - Funciona tanto para 10 preguntas (1 por nivel 1..10, suma = 100 exacto)
+            como para la Evaluación Final de 25 preguntas (normalizado a 100).
        ---------------------------------------------------------------------- */
     function calcularPuntajeTRI(preguntas, respuestasUsuario) {
         let sumaAciertos = 0;
         let sumaPenalizaciones = 0;
+        let pesoMaximoTotal = 0;
         let totalCorrectas = 0;
 
         const porCompetencia = {
@@ -37,10 +44,13 @@ window.PreSaber11Engine = (function () {
         };
 
         const detalle = preguntas.map((q, idx) => {
-            const L = Number(q.nivel) || (idx + 1);
+            const L = Number(q.nivel) || ((idx % 10) + 1);
             const comp = q.competencia || 'indagacion';
             if (!porCompetencia[comp]) porCompetencia[comp] = { aciertos: 0, total: 0 };
             porCompetencia[comp].total += 1;
+
+            const pesoPregunta = 4.5 + L;
+            pesoMaximoTotal += pesoPregunta;
 
             const elegida = respuestasUsuario[idx];
             const correctaLetra = q._correctaActual || q.correcta;
@@ -50,7 +60,7 @@ window.PreSaber11Engine = (function () {
             let penalizacion = 0;
 
             if (esCorrecta) {
-                ganancia = 4.5 + L;
+                ganancia = pesoPregunta;
                 sumaAciertos += ganancia;
                 totalCorrectas += 1;
                 porCompetencia[comp].aciertos += 1;
@@ -59,36 +69,25 @@ window.PreSaber11Engine = (function () {
                 sumaPenalizaciones += penalizacion;
             }
 
-            return {
-                index: idx,
-                nivel: L,
-                competencia: comp,
-                elegida,
-                correcta: q.correcta,
-                esCorrecta,
-                ganancia,
-                penalizacion
-            };
+            return { index: idx, nivel: L, competencia: comp, elegida, correcta: correctaLetra, esCorrecta, ganancia, penalizacion };
         });
 
-        const puntajeRaw = sumaAciertos - sumaPenalizaciones;
-        const puntajeFinal = Math.max(0, Math.round(puntajeRaw));
+        // Factor de escala: para 10 preguntas (Niveles 1..10) pesoMaximoTotal === 100 => factor === 1.0 exacto
+        const factor = pesoMaximoTotal > 0 ? (100 / pesoMaximoTotal) : 1;
+        const puntajeRaw = (sumaAciertos - sumaPenalizaciones) * factor;
+        const puntajeFinal = Math.max(0, Math.min(100, Math.round(puntajeRaw)));
         const nota5 = Number((puntajeFinal / 20).toFixed(1));
 
         let nivelDesempeno = { num: 1, etiqueta: 'Nivel 1 (Insuficiente)', rango: '0–40', color: '#ff3b6b' };
-        if (puntajeFinal >= 71) {
-            nivelDesempeno = { num: 4, etiqueta: 'Nivel 4 (Avanzado)', rango: '71–100', color: '#2ecc71' };
-        } else if (puntajeFinal >= 56) {
-            nivelDesempeno = { num: 3, etiqueta: 'Nivel 3 (Satisfactorio)', rango: '56–70', color: '#00f2fe' };
-        } else if (puntajeFinal >= 41) {
-            nivelDesempeno = { num: 2, etiqueta: 'Nivel 2 (Mínimo)', rango: '41–55', color: '#f59e0b' };
-        }
+        if (puntajeFinal >= 71) nivelDesempeno = { num: 4, etiqueta: 'Nivel 4 (Avanzado)', rango: '71–100', color: '#2ecc71' };
+        else if (puntajeFinal >= 56) nivelDesempeno = { num: 3, etiqueta: 'Nivel 3 (Satisfactorio)', rango: '56–70', color: '#00f2fe' };
+        else if (puntajeFinal >= 41) nivelDesempeno = { num: 2, etiqueta: 'Nivel 2 (Mínimo)', rango: '41–55', color: '#f59e0b' };
 
         return {
             puntajeFinal,
             nota5,
-            sumaAciertos: Number(sumaAciertos.toFixed(1)),
-            sumaPenalizaciones: Number(sumaPenalizaciones.toFixed(1)),
+            sumaAciertos: Number((sumaAciertos * factor).toFixed(1)),
+            sumaPenalizaciones: Number((sumaPenalizaciones * factor).toFixed(1)),
             totalCorrectas,
             totalPreguntas: preguntas.length,
             nivelDesempeno,
@@ -98,7 +97,39 @@ window.PreSaber11Engine = (function () {
     }
 
     /* ----------------------------------------------------------------------
-       2. CONEXIÓN CON FIRESTORE (Progreso + Guardado Fase 4 en 'evaluaciones')
+       2. SELECCIÓN ALEATORIA ANTI-COPIA DESDE EL BANCO DE PREGUNTAS
+       ---------------------------------------------------------------------- */
+    function mezclarArray(arr) {
+        const copia = [...arr];
+        for (let i = copia.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copia[i], copia[j]] = [copia[j], copia[i]];
+        }
+        return copia;
+    }
+
+    function seleccionar10PorNivel(banco) {
+        if (!banco || !banco.length) return [];
+        const seleccion = [];
+        for (let lvl = 1; lvl <= 10; lvl++) {
+            const candidatas = banco.filter(q => Number(q.nivel) === lvl);
+            if (candidatas.length) {
+                const elegida = candidatas[Math.floor(Math.random() * candidatas.length)];
+                seleccion.push(Object.assign({}, elegida));
+            }
+        }
+        // Si faltara algún nivel, completar al azar con las restantes
+        if (seleccion.length < 10) {
+            const faltantes = mezclarArray(banco).filter(q => !seleccion.some(s => s.enunciado === q.enunciado));
+            while (seleccion.length < 10 && faltantes.length) {
+                seleccion.push(Object.assign({}, faltantes.shift()));
+            }
+        }
+        return seleccion;
+    }
+
+    /* ----------------------------------------------------------------------
+       3. CONEXIÓN CON FIRESTORE (Progreso por Fase + Evaluaciones Oficiales)
        ---------------------------------------------------------------------- */
     function getDB() {
         if (typeof firebase === 'undefined') return null;
@@ -115,32 +146,102 @@ window.PreSaber11Engine = (function () {
         return firebase.firestore();
     }
 
+    function getUser() {
+        const s = localStorage.getItem('usuario_labvirtual');
+        return s ? JSON.parse(s) : null;
+    }
+
+    function calcularPorcentajeModulo(prog) {
+        if (!prog) return 0;
+        let p = 0;
+        if (prog.teoria) p += 25;
+        if (prog.simulador) p += 25;
+        if (prog.practica) p += 25;
+        if (prog.evaluacion) p += 25;
+        return p;
+    }
+
+    async function marcarAvanceFase(numeroModulo, campoFase, extras = {}) {
+        const user = getUser();
+        if (!user) return;
+        const prev = state.progresoUsuario[numeroModulo] || { teoria: false, simulador: false, practica: false, evaluacion: false };
+        const actualizado = Object.assign({}, prev, { [campoFase]: true }, extras);
+        state.progresoUsuario[numeroModulo] = actualizado;
+        actualizarEstadisticasHub();
+
+        const db = getDB();
+        if (!db) return;
+        const docId = `${user.usuario}_${state.areaKey}_m${numeroModulo}`;
+        try {
+            await db.collection('progreso_presaber11').doc(docId).set({
+                usuario: user.usuario,
+                nombre: user.nombre || user.usuario,
+                area: state.areaKey,
+                modulo: numeroModulo,
+                teoria: !!actualizado.teoria,
+                simulador: !!actualizado.simulador,
+                practica: !!actualizado.practica,
+                evaluacion: !!actualizado.evaluacion,
+                puntaje_icfes: actualizado.puntaje_icfes ?? null,
+                nota_5: actualizado.nota_5 ?? null,
+                actualizado: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+        } catch (err) {
+            console.warn('Aviso guardando progreso PreSaber 11:', err);
+        }
+    }
+
     async function cargarProgresoUsuario() {
-        const userStr = localStorage.getItem('usuario_labvirtual');
-        if (!userStr) return;
-        const user = JSON.parse(userStr);
+        const user = getUser();
+        if (!user) return;
         const db = getDB();
         if (!db) return;
 
         try {
-            const snap = await db.collection('evaluaciones')
+            // 1. Cargar progreso detallado por fase desde 'progreso_presaber11'
+            const snapProg = await db.collection('progreso_presaber11')
+                .where('usuario', '==', user.usuario)
+                .get();
+
+            snapProg.forEach(doc => {
+                const d = doc.data();
+                if (d.area === state.areaKey && d.modulo) {
+                    state.progresoUsuario[Number(d.modulo)] = {
+                        teoria: !!d.teoria,
+                        simulador: !!d.simulador,
+                        practica: !!d.practica,
+                        evaluacion: !!d.evaluacion,
+                        puntaje_icfes: d.puntaje_icfes,
+                        nota_5: d.nota_5
+                    };
+                }
+            });
+
+            // 2. Complementar con evaluaciones formales y evaluación final desde 'evaluaciones'
+            const snapEval = await db.collection('evaluaciones')
                 .where('usuario', '==', user.usuario)
                 .get();
 
             const prefijo = `PreSaber 11 - ${state.area}`;
-            snap.forEach(doc => {
+            snapEval.forEach(doc => {
                 const d = doc.data();
-                if (d.tema && d.tema.startsWith(prefijo) && d.modulo_numero) {
-                    const num = Number(d.modulo_numero);
-                    const prev = state.progresoUsuario[num];
-                    const score = Number(d.puntaje_icfes ?? Math.round((Number(d.puntaje) || 0) * 20));
-                    if (!prev || score > prev.puntaje_icfes) {
-                        state.progresoUsuario[num] = {
-                            puntaje_icfes: score,
-                            nivel_icfes: d.nivel_icfes || (score >= 71 ? 'Nivel 4' : score >= 56 ? 'Nivel 3' : score >= 41 ? 'Nivel 2' : 'Nivel 1'),
-                            nota_5: Number(d.puntaje || (score / 20)).toFixed(1)
-                        };
+                if (!d.tema || !d.tema.startsWith(prefijo)) return;
+                const score = Number(d.puntaje_icfes ?? Math.round((Number(d.puntaje) || 0) * 20));
+                const n5 = Number(d.puntaje || (score / 20)).toFixed(1);
+
+                if (d.tipo === 'presaber11_final') {
+                    if (!state.mejorFinal || score > state.mejorFinal.puntaje_icfes) {
+                        state.mejorFinal = { puntaje_icfes: score, nota_5: n5 };
                     }
+                } else if (d.modulo_numero) {
+                    const num = Number(d.modulo_numero);
+                    const prev = state.progresoUsuario[num] || { teoria: false, simulador: false, practica: false, evaluacion: false };
+                    prev.evaluacion = true;
+                    if (prev.puntaje_icfes == null || score > prev.puntaje_icfes) {
+                        prev.puntaje_icfes = score;
+                        prev.nota_5 = n5;
+                    }
+                    state.progresoUsuario[num] = prev;
                 }
             });
         } catch (err) {
@@ -148,70 +249,118 @@ window.PreSaber11Engine = (function () {
         }
     }
 
-    async function guardarEvaluacionFormalFirestore(modulo, resultadoTRI) {
-        const userStr = localStorage.getItem('usuario_labvirtual');
-        if (!userStr) {
-            return { ok: false, motivo: 'no_auth' };
-        }
-        const user = JSON.parse(userStr);
+    async function guardarEvaluacionFirestore(tituloTema, moduloNum, tipoEval, resultadoTRI) {
+        const user = getUser();
+        if (!user) return { ok: false, motivo: 'no_auth' };
         const db = getDB();
-        if (!db) {
-            return { ok: false, motivo: 'no_db' };
-        }
+        if (!db) return { ok: false, motivo: 'no_db' };
 
         const payload = {
             usuario: user.usuario,
             nombre: user.nombre || user.usuario,
             grado: '11',
             area_presaber: state.area,
-            modulo_numero: modulo.numero,
-            tema: `PreSaber 11 - ${state.area} - Módulo ${String(modulo.numero).padStart(2, '0')}: ${modulo.titulo}`,
-            puntaje: resultadoTRI.nota5, // Escala 0.0 - 5.0 compatible con resultados.html
-            puntaje_icfes: resultadoTRI.puntajeFinal, // Escala 0 - 100 TRI
+            modulo_numero: moduloNum,
+            tema: tituloTema,
+            puntaje: resultadoTRI.nota5,
+            puntaje_icfes: resultadoTRI.puntajeFinal,
             nivel_icfes: resultadoTRI.nivelDesempeno.etiqueta,
             aciertos: resultadoTRI.totalCorrectas,
             total_preguntas: resultadoTRI.totalPreguntas,
             competencias: resultadoTRI.porCompetencia,
-            tipo: 'presaber11_formal',
+            tipo: tipoEval,
             fecha: firebase.firestore.FieldValue.serverTimestamp()
         };
 
         try {
             await db.collection('evaluaciones').add(payload);
-            state.progresoUsuario[modulo.numero] = {
-                puntaje_icfes: resultadoTRI.puntajeFinal,
-                nivel_icfes: resultadoTRI.nivelDesempeno.etiqueta,
-                nota_5: resultadoTRI.nota5.toFixed(1)
-            };
-            actualizarEstadisticasHub();
+            if (tipoEval === 'presaber11_formal' && moduloNum) {
+                const prevScore = state.progresoUsuario[moduloNum]?.puntaje_icfes ?? -1;
+                const best = Math.max(prevScore, resultadoTRI.puntajeFinal);
+                await marcarAvanceFase(moduloNum, 'evaluacion', {
+                    puntaje_icfes: best,
+                    nota_5: Number((best / 20).toFixed(1))
+                });
+            } else if (tipoEval === 'presaber11_final') {
+                if (!state.mejorFinal || resultadoTRI.puntajeFinal > state.mejorFinal.puntaje_icfes) {
+                    state.mejorFinal = { puntaje_icfes: resultadoTRI.puntajeFinal, nota_5: resultadoTRI.nota5.toFixed(1) };
+                }
+                actualizarEstadisticasHub();
+            }
             return { ok: true };
         } catch (err) {
-            console.error('Error guardando Evaluación Formal PreSaber 11:', err);
+            console.error('Error guardando evaluación PreSaber 11:', err);
             return { ok: false, motivo: err.message };
         }
     }
 
     /* ----------------------------------------------------------------------
-       3. RENDERIZADO DEL HUB DE 15 MÓDULOS
+       4. CARGA BAJO DEMANDA DE MÓDULOS
+       ---------------------------------------------------------------------- */
+    function cargarScriptModulo(src) {
+        return new Promise((resolve, reject) => {
+            if (modulosCargados[src]) return resolve();
+            const s = document.createElement('script');
+            s.src = src + (src.includes('?') ? '&' : '?') + 'v=20261228b';
+            s.onload = () => { modulosCargados[src] = true; resolve(); };
+            s.onerror = () => reject(new Error('No se pudo cargar ' + src));
+            document.head.appendChild(s);
+        });
+    }
+
+    function registrarModulo(areaKey, numero, definicion) {
+        const mod = state.modulos.find(m => m.numero === numero);
+        if (mod && state.areaKey === areaKey) Object.assign(mod, definicion);
+        window.__PS11_CACHE = window.__PS11_CACHE || {};
+        window.__PS11_CACHE[`${areaKey}_${numero}`] = definicion;
+    }
+
+    async function asegurarModuloCargado(mod) {
+        if (mod && mod.scriptSrc && !mod.fase1) {
+            await cargarScriptModulo(mod.scriptSrc);
+            const cached = window.__PS11_CACHE?.[`${state.areaKey}_${mod.numero}`];
+            if (cached) Object.assign(mod, cached);
+        }
+    }
+
+    /* ----------------------------------------------------------------------
+       5. RENDERIZADO DEL HUB DE 15 MÓDULOS CON BARRITAS DE PROGRESO
        ---------------------------------------------------------------------- */
     function actualizarEstadisticasHub() {
         const activos = state.modulos.filter(m => m.estado === 'activo').length;
-        const completados = Object.keys(state.progresoUsuario).length;
-        const scores = Object.values(state.progresoUsuario).map(p => p.puntaje_icfes);
+        let sumaAvance = 0;
+        const scores = [];
+        let evaluados = 0;
+
+        state.modulos.forEach(m => {
+            const prog = state.progresoUsuario[m.numero];
+            if (prog) {
+                sumaAvance += calcularPorcentajeModulo(prog);
+                if (prog.evaluacion) evaluados++;
+                if (prog.puntaje_icfes != null) scores.push(Number(prog.puntaje_icfes));
+            }
+        });
+
+        const pctGlobal = Math.round(sumaAvance / (15 * 100) * 100);
         const promedio = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
-        const pct = Math.round((completados / 15) * 100);
 
         const elActivos = document.getElementById('stat-activos');
         const elComp = document.getElementById('stat-completados');
         const elProm = document.getElementById('stat-promedio');
         const elBar = document.getElementById('progress-fill');
         const elPct = document.getElementById('progress-pct');
+        const elFinalBadge = document.getElementById('final-best-badge');
 
         if (elActivos) elActivos.textContent = `${activos}/15`;
-        if (elComp) elComp.textContent = `${completados}/15`;
+        if (elComp) elComp.textContent = `${evaluados}/15`;
         if (elProm) elProm.textContent = scores.length ? `${promedio}/100` : '—';
-        if (elBar) elBar.style.width = `${pct}%`;
-        if (elPct) elPct.textContent = `${pct}%`;
+        if (elBar) elBar.style.width = `${pctGlobal}%`;
+        if (elPct) elPct.textContent = `${pctGlobal}%`;
+
+        if (elFinalBadge && state.mejorFinal) {
+            elFinalBadge.className = 'ps-mod-status done';
+            elFinalBadge.innerHTML = `<i class="fa-solid fa-award"></i> Mejor: ${state.mejorFinal.puntaje_icfes}/100 (${state.mejorFinal.nota_5})`;
+        }
     }
 
     function renderGridModulos(filtroTexto = '') {
@@ -221,34 +370,29 @@ window.PreSaber11Engine = (function () {
         const q = filtroTexto.trim().toLowerCase();
         const lista = state.modulos.filter(m => {
             if (!q) return true;
-            return (
-                m.titulo.toLowerCase().includes(q) ||
-                (m.descripcion || '').toLowerCase().includes(q) ||
-                String(m.numero).includes(q)
-            );
+            return m.titulo.toLowerCase().includes(q) || (m.descripcion || '').toLowerCase().includes(q) || String(m.numero).includes(q);
         });
 
         if (!lista.length) {
-            grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; color:#94a3b8;">
-                <i class="fa-solid fa-magnifying-glass" style="font-size:2rem; margin-bottom:10px; opacity:0.5;"></i>
-                <p>No se encontraron módulos que coincidan con "${filtroTexto}".</p>
-            </div>`;
+            grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; color:#94a3b8;">No se encontraron módulos para "${filtroTexto}".</div>`;
             return;
         }
 
         grid.innerHTML = lista.map(m => {
             const numStr = String(m.numero).padStart(2, '0');
             const isReady = m.estado === 'activo';
-            const prog = state.progresoUsuario[m.numero];
+            const prog = state.progresoUsuario[m.numero] || { teoria: false, simulador: false, practica: false, evaluacion: false };
+            const pct = calcularPorcentajeModulo(prog);
 
             let statusHtml = `<span class="ps-mod-status soon"><i class="fa-regular fa-clock"></i> Próximamente</span>`;
-            if (prog) {
+            if (prog.puntaje_icfes != null) {
                 statusHtml = `<span class="ps-mod-status done"><i class="fa-solid fa-award"></i> ${prog.puntaje_icfes}/100</span>`;
             } else if (isReady) {
                 statusHtml = `<span class="ps-mod-status ready"><i class="fa-solid fa-bolt"></i> Activo</span>`;
             }
 
             const dis = isReady ? '' : 'disabled';
+            const chk = '<i class="fa-solid fa-circle-check ps-phase-check"></i>';
 
             return `
                 <article class="ps-mod-card ${isReady ? 'disponible' : 'proximamente'}">
@@ -258,18 +402,27 @@ window.PreSaber11Engine = (function () {
                     </div>
                     <h3 class="ps-mod-title">${m.titulo}</h3>
                     <p class="ps-mod-desc">${m.descripcion}</p>
+                    <div class="ps-mod-prog">
+                        <div class="ps-mod-prog-head">
+                            <span>Progreso del módulo</span>
+                            <span style="color:${pct === 100 ? '#2ecc71' : '#00f2fe'};">${pct}%</span>
+                        </div>
+                        <div class="ps-mod-prog-track">
+                            <div class="ps-mod-prog-fill" style="width:${pct}%;"></div>
+                        </div>
+                    </div>
                     <div class="ps-phases-mini">
-                        <button class="ps-phase-btn f1" ${dis} onclick="PreSaber11Engine.abrirModulo(${m.numero}, 'f1')">
-                            <i class="fa-solid fa-book-open"></i> Teoría
+                        <button class="ps-phase-btn f1 ${prog.teoria ? 'completada' : ''}" ${dis} onclick="PreSaber11Engine.abrirModulo(${m.numero}, 'f1')">
+                            <i class="fa-solid fa-book-open"></i> Teoría ${prog.teoria ? chk : ''}
                         </button>
-                        <button class="ps-phase-btn f2" ${dis} onclick="PreSaber11Engine.abrirModulo(${m.numero}, 'f2')">
-                            <i class="fa-solid fa-microchip"></i> Simulador
+                        <button class="ps-phase-btn f2 ${prog.simulador ? 'completada' : ''}" ${dis} onclick="PreSaber11Engine.abrirModulo(${m.numero}, 'f2')">
+                            <i class="fa-solid fa-microchip"></i> Simulador ${prog.simulador ? chk : ''}
                         </button>
-                        <button class="ps-phase-btn f3" ${dis} onclick="PreSaber11Engine.abrirModulo(${m.numero}, 'f3')">
-                            <i class="fa-solid fa-dumbbell"></i> Práctica
+                        <button class="ps-phase-btn f3 ${prog.practica ? 'completada' : ''}" ${dis} onclick="PreSaber11Engine.abrirModulo(${m.numero}, 'f3')">
+                            <i class="fa-solid fa-dumbbell"></i> Práctica ${prog.practica ? chk : ''}
                         </button>
-                        <button class="ps-phase-btn f4" ${dis} onclick="PreSaber11Engine.abrirModulo(${m.numero}, 'f4')">
-                            <i class="fa-solid fa-file-signature"></i> Evaluación
+                        <button class="ps-phase-btn f4 ${prog.evaluacion ? 'completada' : ''}" ${dis} onclick="PreSaber11Engine.abrirModulo(${m.numero}, 'f4')">
+                            <i class="fa-solid fa-file-signature"></i> Evaluación ${prog.evaluacion ? chk : ''}
                         </button>
                     </div>
                 </article>
@@ -278,52 +431,49 @@ window.PreSaber11Engine = (function () {
     }
 
     /* ----------------------------------------------------------------------
-       4. ESPACIO DE TRABAJO DE UN MÓDULO (4 FASES)
+       6. ESPACIO DE TRABAJO DE MÓDULO + IMPRESIÓN PDF
        ---------------------------------------------------------------------- */
-    const modulosCargados = {};
-
-    function cargarScriptModulo(src) {
-        return new Promise((resolve, reject) => {
-            if (modulosCargados[src]) return resolve();
-            const s = document.createElement('script');
-            s.src = src + (src.includes('?') ? '&' : '?') + 'v=20261228';
-            s.onload = () => { modulosCargados[src] = true; resolve(); };
-            s.onerror = () => reject(new Error('No se pudo cargar ' + src));
-            document.head.appendChild(s);
-        });
+    function actualizarEncabezadoImpresion(subtitulo) {
+        const el = document.getElementById('ps-print-header');
+        if (!el) return;
+        const user = getUser();
+        const hoy = new Date().toLocaleDateString('es-CO', { day: '2-digit', month: 'long', year: 'numeric' });
+        el.innerHTML = `
+            <div>
+                <strong>LabVirtual W — Guía PRESABER 11 (${state.area})</strong><br>
+                <span>${subtitulo}</span>
+            </div>
+            <div style="text-align:right;">
+                <strong>Estudiante:</strong> ${user ? user.nombre : 'Invitado'} (${user ? user.usuario : ''})<br>
+                <span>Fecha: ${hoy}</span>
+            </div>
+        `;
     }
 
-    function registrarModulo(areaKey, numero, definicion) {
-        const mod = state.modulos.find(m => m.numero === numero);
-        if (mod && state.areaKey === areaKey) {
-            Object.assign(mod, definicion);
-        }
-        window.__PS11_CACHE = window.__PS11_CACHE || {};
-        window.__PS11_CACHE[`${areaKey}_${numero}`] = definicion;
+    function imprimirSeccionActual() {
+        // Abrir todas las cajas/acordeones antes de imprimir para garantía total
+        document.querySelectorAll('.ps-example-accordion').forEach(acc => acc.classList.add('open'));
+        window.print();
     }
 
     async function abrirModulo(numero, fase = 'f1') {
         const mod = state.modulos.find(m => m.numero === numero);
         if (!mod || mod.estado !== 'activo') return;
 
-        // Cargar script del módulo bajo demanda si aún no tiene fase1 en memoria
-        if (mod.scriptSrc && !mod.fase1) {
-            try {
-                await cargarScriptModulo(mod.scriptSrc);
-                const cached = window.__PS11_CACHE?.[`${state.areaKey}_${numero}`];
-                if (cached) Object.assign(mod, cached);
-            } catch (err) {
-                alert('Error al cargar el módulo: ' + err.message);
-                return;
-            }
+        try {
+            await asegurarModuloCargado(mod);
+        } catch (err) {
+            alert('Error al cargar el módulo: ' + err.message);
+            return;
         }
 
+        state.esEvaluacionFinal = false;
         state.moduloActual = mod;
         state.faseActual = fase;
 
         document.getElementById('ps-hub-view').style.display = 'none';
-        const ws = document.getElementById('ps-workspace-view');
-        ws.style.display = 'block';
+        document.getElementById('ps-workspace-view').style.display = 'block';
+        document.querySelector('.ps-phase-tabs').style.display = 'grid';
 
         document.getElementById('ws-mod-title').textContent = `Módulo ${String(mod.numero).padStart(2, '0')}: ${mod.titulo}`;
         document.getElementById('ws-mod-obj').textContent = mod.objetivo || mod.descripcion;
@@ -333,8 +483,10 @@ window.PreSaber11Engine = (function () {
     }
 
     function volverAlHub() {
+        state.esEvaluacionFinal = false;
         document.getElementById('ps-workspace-view').style.display = 'none';
         document.getElementById('ps-hub-view').style.display = 'block';
+        actualizarEstadisticasHub();
         renderGridModulos(document.getElementById('ps-search-input')?.value || '');
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -349,22 +501,36 @@ window.PreSaber11Engine = (function () {
         const mod = state.moduloActual;
         if (!panel || !mod) return;
 
-        if (fase === 'f1') renderFase1Teoria(panel, mod);
-        else if (fase === 'f2') renderFase2Simulador(panel, mod);
-        else if (fase === 'f3') renderFase3Practica(panel, mod);
-        else if (fase === 'f4') renderFase4Formal(panel, mod);
+        if (fase === 'f1') {
+            marcarAvanceFase(mod.numero, 'teoria');
+            actualizarEncabezadoImpresion(`Módulo ${String(mod.numero).padStart(2, '0')}: ${mod.titulo} — Teoría y Ejemplos`);
+            renderFase1Teoria(panel, mod);
+        } else if (fase === 'f2') {
+            marcarAvanceFase(mod.numero, 'simulador');
+            actualizarEncabezadoImpresion(`Módulo ${String(mod.numero).padStart(2, '0')}: ${mod.titulo} — Simulador Cyber-Lab`);
+            renderFase2Simulador(panel, mod);
+        } else if (fase === 'f3') {
+            actualizarEncabezadoImpresion(`Módulo ${String(mod.numero).padStart(2, '0')}: ${mod.titulo} — Evaluación de Práctica (10 Preguntas)`);
+            renderFase3Practica(panel, mod);
+        } else if (fase === 'f4') {
+            actualizarEncabezadoImpresion(`Módulo ${String(mod.numero).padStart(2, '0')}: ${mod.titulo} — Evaluación Formal ICFES (10 Preguntas)`);
+            renderFase4Formal(panel, mod);
+        }
     }
 
-    /* --- FASE 1: TEORÍA + EJEMPLOS + 3 PREGUNTAS MODELO --- */
+    /* --- FASE 1: TEORÍA + BOTÓN IMPRIMIR PDF --- */
     function renderFase1Teoria(panel, mod) {
         const f1 = mod.fase1 || {};
-        let html = '';
-
-        if (f1.mapaSubtemas && f1.mapaSubtemas.length) {
-            html += `<div class="ps-comp-bar" style="margin-top:0; margin-bottom:20px;">
-                ${f1.mapaSubtemas.map(s => `<span class="ps-comp-pill"><i class="fa-solid fa-diagram-project" style="color:var(--neon-cyan)"></i> ${s}</span>`).join('')}
-            </div>`;
-        }
+        let html = `
+            <div class="ps-action-bar">
+                <div class="ps-comp-bar" style="margin:0;">
+                    ${(f1.mapaSubtemas || []).map(s => `<span class="ps-comp-pill"><i class="fa-solid fa-diagram-project" style="color:var(--neon-cyan)"></i> ${s}</span>`).join('')}
+                </div>
+                <button class="ps-btn-print" onclick="PreSaber11Engine.imprimirSeccionActual()">
+                    <i class="fa-solid fa-print"></i> Imprimir Teoría / PDF
+                </button>
+            </div>
+        `;
 
         html += f1.teoriaHtml || `<p style="color:var(--text-secondary)">Contenido teórico en construcción.</p>`;
 
@@ -390,22 +556,19 @@ window.PreSaber11Engine = (function () {
         if (typeof f1.onMount === 'function') f1.onMount(panel);
     }
 
-    /* --- FASE 2: SIMULADOR CYBER-LAB (DOBLE MODO) --- */
+    /* --- FASE 2: SIMULADOR CYBER-LAB --- */
     function renderFase2Simulador(panel, mod) {
         const f2 = mod.fase2;
         if (!f2 || typeof f2.render !== 'function') {
-            panel.innerHTML = `<div style="text-align:center; padding:50px; color:var(--text-secondary);">
-                <i class="fa-solid fa-microchip" style="font-size:3rem; color:var(--neon-cyan); margin-bottom:14px;"></i>
-                <h3>Simulador Cyber-Lab en preparación</h3>
-            </div>`;
+            panel.innerHTML = `<div style="text-align:center; padding:50px; color:var(--text-secondary);">Simulador Cyber-Lab en preparación.</div>`;
             return;
         }
 
         panel.innerHTML = `
             <div class="ps-sim-modebar">
                 <div>
-                    <h3 style="font-size:1.2rem; color:#fff;"><i class="fa-solid fa-flask-vial" style="color:var(--neon-cyan)"></i> ${f2.titulo || 'Simulador Interactivo Cyber-Lab'}</h3>
-                    <p style="font-size:0.84rem; color:var(--text-secondary);">${f2.descripcion || 'Alterna entre exploración libre y retos algorítmicos evaluables.'}</p>
+                    <h3 style="font-size:1.2rem; color:#fff;"><i class="fa-solid fa-flask-vial" style="color:var(--neon-cyan)"></i> ${f2.titulo}</h3>
+                    <p style="font-size:0.84rem; color:var(--text-secondary);">${f2.descripcion}</p>
                 </div>
                 <div class="ps-mode-pills">
                     <button class="ps-mode-pill active" id="btn-sim-libre"><i class="fa-solid fa-sliders"></i> Laboratorio Libre</button>
@@ -418,38 +581,46 @@ window.PreSaber11Engine = (function () {
         const stage = document.getElementById('ps-sim-stage');
         const btnLibre = document.getElementById('btn-sim-libre');
         const btnReto = document.getElementById('btn-sim-reto');
-
         const api = f2.render(stage);
 
         btnLibre.addEventListener('click', () => {
-            btnLibre.classList.add('active');
-            btnReto.classList.remove('active');
+            btnLibre.classList.add('active'); btnReto.classList.remove('active');
             if (api && typeof api.setMode === 'function') api.setMode('libre');
         });
         btnReto.addEventListener('click', () => {
-            btnReto.classList.add('active');
-            btnLibre.classList.remove('active');
+            btnReto.classList.add('active'); btnLibre.classList.remove('active');
             if (api && typeof api.setMode === 'function') api.setMode('reto');
         });
     }
 
-    /* --- FASE 3: PRÁCTICA (10 PREGUNTAS NIVEL 1-10 CON ETIQUETAS VISIBLES) --- */
+    /* --- FASE 3: PRÁCTICA ALEATORIA (10 PREGUNTAS DEL BANCO) + IMPRIMIR --- */
     function renderFase3Practica(panel, mod) {
-        const preguntas = mod.fase3 || [];
-        if (!preguntas.length) {
+        const banco = mod.fase3 || [];
+        if (!banco.length) {
             panel.innerHTML = `<p style="color:var(--text-secondary)">Banco de práctica en construcción.</p>`;
             return;
         }
 
+        const seleccion = seleccionar10PorNivel(banco);
+        state.preguntasActivas.f3 = seleccion;
+
         panel.innerHTML = `
-            <div style="margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div class="ps-action-bar">
                 <div>
-                    <h3 style="font-size:1.25rem; color:var(--neon-amber);"><i class="fa-solid fa-dumbbell"></i> Evaluación de Práctica (10 Preguntas • Niveles 1–10)</h3>
-                    <p style="font-size:0.86rem; color:var(--text-secondary);">Calificación con Motor TRI (0–100). Aquí puedes ver el nivel y la competencia evaluada en cada pregunta.</p>
+                    <h3 style="font-size:1.22rem; color:var(--neon-amber);"><i class="fa-solid fa-dumbbell"></i> Evaluación de Práctica (10 Preguntas Aleatorias • Banco de ${banco.length})</h3>
+                    <p style="font-size:0.84rem; color:var(--text-secondary);">Preguntas seleccionadas al azar por nivel (1–10) y opciones mezcladas. Calificación con Motor TRI (0–100).</p>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="ps-btn-print" onclick="PreSaber11Engine.cambiarFase('f3')" title="Generar un nuevo conjunto aleatorio">
+                        <i class="fa-solid fa-shuffle"></i> Nuevas Preguntas
+                    </button>
+                    <button class="ps-btn-print" onclick="PreSaber11Engine.imprimirSeccionActual()">
+                        <i class="fa-solid fa-print"></i> Imprimir / PDF
+                    </button>
                 </div>
             </div>
             <div id="f3-questions">
-                ${preguntas.map((q, idx) => renderTarjetaPregunta(q, idx, 'f3', false)).join('')}
+                ${seleccion.map((q, idx) => renderTarjetaPregunta(q, idx, 'f3', false)).join('')}
             </div>
             <div style="text-align:center; margin-top:20px;">
                 <button class="ps-btn-primary" id="btn-calificar-f3" onclick="PreSaber11Engine.calificarFase('f3')">
@@ -458,42 +629,38 @@ window.PreSaber11Engine = (function () {
             </div>
             <div id="f3-report-container"></div>
         `;
-        montarGraficasPreguntas(preguntas, 'f3');
+        montarGraficasPreguntas(seleccion, 'f3');
     }
 
-    /* --- FASE 4: EVALUACIÓN FORMAL CALIFICABLE (MODO EXAMEN REAL ICFES) --- */
+    /* --- FASE 4: EVALUACIÓN FORMAL ALEATORIA (10 PREGUNTAS) + IMPRIMIR --- */
     function renderFase4Formal(panel, mod) {
-        const userStr = localStorage.getItem('usuario_labvirtual');
-        const preguntas = mod.fase4 || [];
-
-        if (!userStr) {
-            panel.innerHTML = `
-                <div style="text-align:center; padding:50px 20px;">
-                    <i class="fa-solid fa-lock" style="font-size:3rem; color:var(--neon-amber); margin-bottom:14px;"></i>
-                    <h3 style="margin-bottom:8px;">Inicia sesión para presentar la Evaluación Formal</h3>
-                    <p style="color:var(--text-secondary); margin-bottom:20px; max-width:520px; margin-inline:auto;">
-                        La Fase 4 registra tu puntaje oficial TRI (0–100) y tu nota equivalente en el sistema de calificaciones de LabVirtual W.
-                    </p>
-                    <a href="login.html" class="ps-btn-primary" style="text-decoration:none;"><i class="fa-solid fa-right-to-bracket"></i> Ir a Iniciar Sesión</a>
-                </div>
-            `;
+        if (!getUser()) {
+            panel.innerHTML = `<div style="text-align:center; padding:50px;"><a href="login.html" class="ps-btn-primary" style="text-decoration:none;">Iniciar Sesión</a></div>`;
             return;
         }
-
-        if (!preguntas.length) {
+        const banco = mod.fase4 || [];
+        if (!banco.length) {
             panel.innerHTML = `<p style="color:var(--text-secondary)">Evaluación formal en construcción.</p>`;
             return;
         }
 
+        const seleccion = seleccionar10PorNivel(banco);
+        state.preguntasActivas.f4 = seleccion;
+
         panel.innerHTML = `
-            <div style="margin-bottom:18px; padding:16px 20px; border-radius:12px; background:rgba(46,204,113,0.08); border:1px solid rgba(46,204,113,0.3);">
-                <h3 style="font-size:1.22rem; color:var(--neon-green);"><i class="fa-solid fa-file-signature"></i> Evaluación Formal Calificable — Modo Examen Real ICFES</h3>
-                <p style="font-size:0.86rem; color:#cbd5e1; margin-top:4px;">
-                    10 preguntas inéditas (Niveles 1 al 10). Durante la prueba no se muestran etiquetas de dificultad ni competencia. Al finalizar, tu puntaje TRI se registrará automáticamente en la base de calificaciones.
-                </p>
+            <div class="ps-action-bar" style="background:rgba(46,204,113,0.08); border:1px solid rgba(46,204,113,0.3); border-radius:12px; padding:14px 18px;">
+                <div>
+                    <h3 style="font-size:1.18rem; color:var(--neon-green);"><i class="fa-solid fa-file-signature"></i> Evaluación Formal Calificable — Modo Examen Real ICFES</h3>
+                    <p style="font-size:0.84rem; color:#cbd5e1; margin-top:3px;">
+                        10 preguntas inéditas y aleatorias (Banco de ${banco.length}). Sin etiquetas de nivel ni competencia durante la prueba. Se registra en Firestore.
+                    </p>
+                </div>
+                <button class="ps-btn-print" onclick="PreSaber11Engine.imprimirSeccionActual()">
+                    <i class="fa-solid fa-print"></i> Imprimir Examen / PDF
+                </button>
             </div>
             <div id="f4-questions">
-                ${preguntas.map((q, idx) => renderTarjetaPregunta(q, idx, 'f4', false, true)).join('')}
+                ${seleccion.map((q, idx) => renderTarjetaPregunta(q, idx, 'f4', false, true)).join('')}
             </div>
             <div style="text-align:center; margin-top:20px;">
                 <button class="ps-btn-primary" id="btn-calificar-f4" onclick="PreSaber11Engine.calificarFase('f4')">
@@ -502,7 +669,75 @@ window.PreSaber11Engine = (function () {
             </div>
             <div id="f4-report-container"></div>
         `;
-        montarGraficasPreguntas(preguntas, 'f4');
+        montarGraficasPreguntas(seleccion, 'f4');
+    }
+
+    /* --- EVALUACIÓN FINAL INTEGRADORA (25 PREGUNTAS ALEATORIAS) --- */
+    async function abrirEvaluacionFinal() {
+        const activos = state.modulos.filter(m => m.estado === 'activo');
+        if (!activos.length) {
+            alert('Aún no hay módulos activos en esta área para generar la Evaluación Final.');
+            return;
+        }
+
+        // Cargar todos los módulos activos del área para armar el gran banco aleatorio
+        try {
+            await Promise.all(activos.map(m => asegurarModuloCargado(m)));
+        } catch (err) {
+            alert('Error cargando bancos de preguntas: ' + err.message);
+            return;
+        }
+
+        const granBanco = [];
+        const vistos = new Set();
+        activos.forEach(m => {
+            const todas = [...(m.fase3 || []), ...(m.fase4 || []), ...(m.bancoExtraFinal || [])];
+            todas.forEach(q => {
+                if (!vistos.has(q.enunciado)) {
+                    vistos.add(q.enunciado);
+                    granBanco.push(Object.assign({}, q, { _moduloOrigen: m.numero }));
+                }
+            });
+        });
+
+        const seleccion25 = mezclarArray(granBanco).slice(0, 25);
+        state.preguntasActivas.final = seleccion25;
+        state.esEvaluacionFinal = true;
+        state.moduloActual = null;
+
+        document.getElementById('ps-hub-view').style.display = 'none';
+        document.getElementById('ps-workspace-view').style.display = 'block';
+        document.querySelector('.ps-phase-tabs').style.display = 'none';
+
+        document.getElementById('ws-mod-title').textContent = `Evaluación Final Integradora — ${state.area} (${seleccion25.length} Preguntas)`;
+        document.getElementById('ws-mod-obj').textContent = `Simulacro aleatorio tipo ICFES Saber 11° generado de un banco de ${granBanco.length} preguntas disponibles.`;
+        actualizarEncabezadoImpresion(`Evaluación Final Integradora — ${state.area} (${seleccion25.length} Preguntas Aleatorias)`);
+
+        const panel = document.getElementById('ps-phase-panel');
+        panel.innerHTML = `
+            <div class="ps-action-bar" style="background:rgba(0,242,254,0.08); border:1px solid rgba(0,242,254,0.3); border-radius:12px; padding:14px 18px;">
+                <div>
+                    <h3 style="font-size:1.18rem; color:var(--neon-cyan);"><i class="fa-solid fa-crown" style="color:#f59e0b;"></i> Simulacro Final PreSaber 11 — ${seleccion25.length} Preguntas Aleatorias</h3>
+                    <p style="font-size:0.84rem; color:#cbd5e1; margin-top:3px;">
+                        Cada intento selecciona un examen único e irrepetible con opciones mezcladas. Al finalizar se califica en escala TRI (0–100) y se registra en tu historial.
+                    </p>
+                </div>
+                <button class="ps-btn-print" onclick="PreSaber11Engine.imprimirSeccionActual()">
+                    <i class="fa-solid fa-print"></i> Imprimir Simulacro / PDF
+                </button>
+            </div>
+            <div id="final-questions">
+                ${seleccion25.map((q, idx) => renderTarjetaPregunta(q, idx, 'final', false, true)).join('')}
+            </div>
+            <div style="text-align:center; margin-top:20px;">
+                <button class="ps-btn-primary" id="btn-calificar-final" onclick="PreSaber11Engine.calificarFase('final')">
+                    <i class="fa-solid fa-paper-plane"></i> Finalizar y Enviar Evaluación Final
+                </button>
+            </div>
+            <div id="final-report-container"></div>
+        `;
+        montarGraficasPreguntas(seleccion25, 'final');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function renderTarjetaPregunta(q, idx, prefix, esModelo = false, modoExamenReal = false) {
@@ -578,10 +813,8 @@ window.PreSaber11Engine = (function () {
     }
 
     function validarPreguntaModelo(idx) {
-        const mod = state.moduloActual;
-        const q = mod?.fase1?.preguntasModelo?.[idx];
+        const q = state.moduloActual?.fase1?.preguntasModelo?.[idx];
         if (!q) return;
-
         const sel = document.querySelector(`input[name="modelo-q-${idx}"]:checked`);
         const fb = document.getElementById(`modelo-fb-${idx}`);
         if (!sel) {
@@ -614,9 +847,8 @@ window.PreSaber11Engine = (function () {
     }
 
     async function calificarFase(prefix) {
-        const mod = state.moduloActual;
-        const preguntas = prefix === 'f3' ? mod.fase3 : mod.fase4;
-        if (!preguntas || !preguntas.length) return;
+        const preguntas = state.preguntasActivas[prefix] || [];
+        if (!preguntas.length) return;
 
         const respuestas = [];
         let sinResponder = 0;
@@ -632,12 +864,9 @@ window.PreSaber11Engine = (function () {
         }
 
         const res = calcularPuntajeTRI(preguntas, respuestas);
-
-        // Deshabilitar botón para evitar envíos duplicados
         const btn = document.getElementById(`btn-calificar-${prefix}`);
         if (btn) btn.disabled = true;
 
-        // Mostrar revisión pregunta por pregunta
         preguntas.forEach((q, idx) => {
             const elegida = respuestas[idx];
             const correctaLetra = q._correctaActual || q.correcta;
@@ -665,19 +894,31 @@ window.PreSaber11Engine = (function () {
             }
         });
 
-        // Guardar en Firestore si es Fase 4
         let estadoGuardadoHtml = '';
-        if (prefix === 'f4') {
-            const saved = await guardarEvaluacionFormalFirestore(mod, res);
-            if (saved.ok) {
-                estadoGuardadoHtml = `<div style="margin-top:14px; padding:12px 16px; border-radius:10px; background:rgba(46,204,113,0.15); border:1px solid #2ecc71; color:#d1fae5; font-weight:600;">
-                    <i class="fa-solid fa-cloud-arrow-up"></i> ¡Evaluación Formal registrada exitosamente en tu historial de Calificaciones (Firestore)!
-                </div>`;
-            } else {
-                estadoGuardadoHtml = `<div style="margin-top:14px; padding:12px 16px; border-radius:10px; background:rgba(245,158,11,0.15); border:1px solid #f59e0b; color:#fef3c7; font-weight:600;">
-                    <i class="fa-solid fa-triangle-exclamation"></i> Resultado calculado localmente. Verifica tu conexión para sincronizar con Firestore.
-                </div>`;
-            }
+        if (prefix === 'f3' && state.moduloActual) {
+            await marcarAvanceFase(state.moduloActual.numero, 'practica');
+            estadoGuardadoHtml = `<div style="margin-top:14px; padding:10px 14px; border-radius:10px; background:rgba(0,242,254,0.12); border:1px solid #00f2fe; color:#e0f2fe; font-size:0.88rem;">
+                <i class="fa-solid fa-circle-check"></i> Práctica completada: tu barra de progreso del Módulo ${state.moduloActual.numero} se ha actualizado en Firestore.
+            </div>`;
+        } else if (prefix === 'f4' && state.moduloActual) {
+            const mod = state.moduloActual;
+            const titulo = `PreSaber 11 - ${state.area} - Módulo ${String(mod.numero).padStart(2, '0')}: ${mod.titulo}`;
+            const saved = await guardarEvaluacionFirestore(titulo, mod.numero, 'presaber11_formal', res);
+            estadoGuardadoHtml = saved.ok
+                ? `<div style="margin-top:14px; padding:12px 16px; border-radius:10px; background:rgba(46,204,113,0.15); border:1px solid #2ecc71; color:#d1fae5; font-weight:600;">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> ¡Evaluación Formal registrada en Calificaciones y progreso actualizado al 100%!
+                   </div>`
+                : `<div style="margin-top:14px; padding:12px 16px; border-radius:10px; background:rgba(245,158,11,0.15); border:1px solid #f59e0b; color:#fef3c7;">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Resultado calculado localmente. Revisa tu conexión para sincronizar.
+                   </div>`;
+        } else if (prefix === 'final') {
+            const titulo = `PreSaber 11 - ${state.area} - Evaluación Final (${preguntas.length} Preguntas)`;
+            const saved = await guardarEvaluacionFirestore(titulo, 0, 'presaber11_final', res);
+            estadoGuardadoHtml = saved.ok
+                ? `<div style="margin-top:14px; padding:12px 16px; border-radius:10px; background:rgba(46,204,113,0.15); border:1px solid #2ecc71; color:#d1fae5; font-weight:600;">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> ¡Evaluación Final de ${preguntas.length} preguntas registrada en tu historial de Calificaciones!
+                   </div>`
+                : '';
         }
 
         const compRows = Object.entries(res.porCompetencia).map(([k, v]) => {
@@ -698,12 +939,18 @@ window.PreSaber11Engine = (function () {
 
         const rep = document.getElementById(`${prefix}-report-container`);
         if (rep) {
+            const etiquetaTitulo = prefix === 'final' ? 'Evaluación Final Integradora' : (prefix === 'f4' ? 'Evaluación Formal' : 'Práctica');
             rep.innerHTML = `
                 <div class="ps-tri-report">
-                    <h3 style="font-size:1.35rem; color:#fff; display:flex; align-items:center; gap:10px;">
-                        <i class="fa-solid fa-award" style="color:${res.nivelDesempeno.color}"></i>
-                        Reporte de Desempeño TRI — ${prefix === 'f4' ? 'Evaluación Formal' : 'Práctica'}
-                    </h3>
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <h3 style="font-size:1.35rem; color:#fff; display:flex; align-items:center; gap:10px;">
+                            <i class="fa-solid fa-award" style="color:${res.nivelDesempeno.color}"></i>
+                            Reporte de Desempeño TRI — ${etiquetaTitulo}
+                        </h3>
+                        <button class="ps-btn-print" onclick="PreSaber11Engine.imprimirSeccionActual()">
+                            <i class="fa-solid fa-print"></i> Imprimir Resultados / PDF
+                        </button>
+                    </div>
                     <div class="ps-tri-score-hero">
                         <div class="ps-tri-box">
                             <div class="big" style="color:${res.nivelDesempeno.color}">${res.puntajeFinal} / 100</div>
@@ -732,7 +979,7 @@ window.PreSaber11Engine = (function () {
     }
 
     /* ----------------------------------------------------------------------
-       5. INICIALIZACIÓN DEL PORTAL
+       7. INICIALIZACIÓN DEL PORTAL
        ---------------------------------------------------------------------- */
     async function init(config) {
         state.area = config.area || 'Química';
@@ -754,11 +1001,12 @@ window.PreSaber11Engine = (function () {
         registrarModulo,
         calcularPuntajeTRI,
         abrirModulo,
+        abrirEvaluacionFinal,
         volverAlHub,
         cambiarFase,
+        imprimirSeccionActual,
         marcarOpcion,
         validarPreguntaModelo,
         calificarFase
     };
 })();
-

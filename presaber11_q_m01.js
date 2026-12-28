@@ -197,6 +197,17 @@
                 </div>
             </div>
 
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin:16px 0;">
+                <figure class="ps-img-figure" style="margin:0;">
+                    <img src="img_ps11_m01_densidad.jpg" alt="Columna de densidades con glicerina, agua y aceite en probeta de laboratorio">
+                    <figcaption><strong>Figura 1. Columna de densidades:</strong> Los líquidos inmiscibles se ordenan por densidad creciente hacia el fondo (aceite arriba, agua en medio, glicerina abajo). El cubo metálico descansa en la interfase agua-glicerina y el corcho flota sobre el aceite.</figcaption>
+                </figure>
+                <figure class="ps-img-figure" style="margin:0;">
+                    <img src="img_ps11_m01_ebullicion.jpg" alt="Ebullición y fusión controladas con termómetro digital en laboratorio">
+                    <figcaption><strong>Figura 2. Cambios de fase con control térmico:</strong> Tanto la fusión del hielo (0 °C) como la ebullición del agua (100 °C a 1 atm) ocurren a temperatura constante mientras se suministra calor latente.</figcaption>
+                </figure>
+            </div>
+
             <h3 class="ps-section-title"><i class="fa-solid fa-temperature-high"></i> 2. Cambios de Estado, Calor Sensible y Calor Latente</h3>
             ${SVG_ESTADOS_AGREGACION}
             <div class="ps-concept-grid">
@@ -1057,6 +1068,227 @@
             ],
             correcta: 'A',
             explicacion: 'Al realizar los ensayos en ciudades con distinta presión atmosférica (variable de control no mantenida constante), se confunde el efecto de la presión con el efecto coligativo de la sal.'
+        },
+        // --- VARIANTES B (NIVELES 1 AL 10) PARA BANCO ALEATORIO ANTI-COPIA FASE 3 ---
+        {
+            nivel: 1,
+            competencia: 'uso',
+            contexto: 'Observa la fotografía de una columna de densidades con tres líquidos inmiscibles (aceite, agua y glicerina) y dos sólidos (corcho y cubo metálico):',
+            visualHtml: `<figure class="ps-img-figure" style="margin:0;"><img src="img_ps11_m01_densidad.jpg" alt="Columna de densidades"></figure>`,
+            enunciado: 'Con base en el orden vertical observado en la probeta, ¿qué sustancia posee la MENOR densidad del sistema?',
+            opciones: [
+                'La esfera de corcho que flota sobre la capa superior de aceite.',
+                'La capa de glicerina dorada ubicada en el fondo de la probeta.',
+                'El cubo metálico ubicado entre el agua y la glicerina.',
+                'La capa intermedia de agua líquida.'
+            ],
+            correcta: 'A',
+            explicacion: 'Los cuerpos y líquidos menos densos siempre se ubican en la parte superior; el corcho flota incluso sobre el aceite, confirmando que es el menos denso.'
+        },
+        {
+            nivel: 2,
+            competencia: 'explicacion',
+            contexto: 'En la imagen se muestra agua hirviendo vigorosamente en un vaso de precipitados sobre una plancha digital mientras un vaso pequeño junto a ella contiene hielo derritiéndose:',
+            visualHtml: `<figure class="ps-img-figure" style="margin:0;"><img src="img_ps11_m01_ebullicion.jpg" alt="Ebullición y fusión"></figure>`,
+            enunciado: '¿Qué característica comparten la fusión del hielo y la ebullición del agua pura a presión constante?',
+            opciones: [
+                'Ambos son procesos endotérmicos que ocurren a temperatura constante mientras coexisten dos fases.',
+                'Ambos liberan calor al entorno haciendo que la temperatura del termómetro baje bruscamente.',
+                'Ambos rompen los enlaces covalentes internos del agua convirtiéndola en hidrógeno y oxígeno.',
+                'Ambos dependen de la masa de agua para definir su temperatura exacta de transición.'
+            ],
+            correcta: 'A',
+            explicacion: 'Tanto la fusión como la ebullición absorben calor latente (endotérmicos) manteniendo la temperatura constante durante la meseta de cambio de estado.'
+        },
+        {
+            nivel: 3,
+            competencia: 'uso',
+            contexto: 'Un joyero recibe un anillo dorado de 24 g que desplaza 2,0 mL de agua en una probeta. Consulta la siguiente tabla de metales:',
+            visualHtml: `
+                <table>
+                    <thead><tr><th>Metal</th><th>Oro puro (Au)</th><th>Cobre (Cu)</th><th>Plomo (Pb)</th><th>Aleación X</th></tr></thead>
+                    <tbody><tr><td><strong>Densidad (g/cm³)</strong></td><td>19,3</td><td>8,9</td><td>11,3</td><td>12,0</td></tr></tbody>
+                </table>
+            `,
+            enunciado: 'A partir de la medición experimental, ¿qué puede concluir el joyero sobre el anillo?',
+            opciones: [
+                'No es oro puro, porque su densidad experimental (12,0 g/cm³) coincide con la Aleación X.',
+                'Es oro puro porque 24 g es una masa superior a 19,3 g.',
+                'Es cobre puro porque el volumen desplazado es menor que la masa.',
+                'No se puede saber porque la densidad cambia si el anillo se pule.'
+            ],
+            correcta: 'A',
+            explicacion: 'd = 24 g / 2,0 cm³ = 12,0 g/cm³, mucho menor que la del oro puro (19,3 g/cm³) y exacta para la Aleación X.'
+        },
+        {
+            nivel: 4,
+            competencia: 'indagacion',
+            contexto: 'Se mide la masa y el volumen de cuatro muestras de un mismo aceite vegetal y se grafican en el plano Masa vs. Volumen:',
+            visualHtml: `
+                <svg viewBox="0 0 460 175" width="100%" style="max-height:175px; display:block; margin:auto;">
+                    <line x1="55" y1="145" x2="430" y2="145" stroke="#64748b" stroke-width="2"/>
+                    <line x1="55" y1="15" x2="55" y2="145" stroke="#64748b" stroke-width="2"/>
+                    <line x1="55" y1="145" x2="395" y2="30" stroke="#2ecc71" stroke-width="3"/>
+                    <circle cx="140" cy="116" r="5" fill="#00f2fe"/><text x="148" y="128" fill="#cbd5e1" font-size="10">(10 mL, 9 g)</text>
+                    <circle cx="225" cy="87" r="5" fill="#00f2fe"/><text x="233" y="99" fill="#cbd5e1" font-size="10">(20 mL, 18 g)</text>
+                    <circle cx="310" cy="59" r="5" fill="#00f2fe"/><text x="318" y="71" fill="#cbd5e1" font-size="10">(30 mL, 27 g)</text>
+                    <text x="245" y="168" text-anchor="middle" fill="#cbd5e1" font-size="11">Volumen (mL)</text>
+                    <text x="20" y="85" text-anchor="middle" fill="#cbd5e1" font-size="11" transform="rotate(-90 20 85)">Masa (g)</text>
+                </svg>
+            `,
+            enunciado: 'Según la pendiente de la recta obtenida, ¿cuál es la densidad del aceite y qué masa tendrían 50 mL?',
+            opciones: [
+                'Densidad = 0,9 g/mL y masa = 45 g.',
+                'Densidad = 1,1 g/mL y masa = 55 g.',
+                'Densidad = 0,9 g/mL y masa = 36 g.',
+                'Densidad = 9,0 g/mL y masa = 450 g.'
+            ],
+            correcta: 'A',
+            explicacion: 'La pendiente m/V = 9/10 = 18/20 = 27/30 = 0,9 g/mL. Para 50 mL: m = 0,9 × 50 = 45 g.'
+        },
+        {
+            nivel: 5,
+            competencia: 'explicacion',
+            contexto: 'Un estudiante compara la curva de calentamiento del agua (Lv = 2260 J/g) con la del etanol (Lv = 841 J/g) usando igual masa (100 g) e igual estufa (500 W).',
+            visualHtml: `
+                <table>
+                    <thead><tr><th>Líquido (100 g)</th><th>Punto de Ebullición (°C)</th><th>Calor Latente de Vaporización (J/g)</th></tr></thead>
+                    <tbody>
+                        <tr><td>Agua</td><td>100</td><td>2260</td></tr>
+                        <tr><td>Etanol</td><td>78</td><td>841</td></tr>
+                    </tbody>
+                </table>
+            `,
+            enunciado: '¿Por qué la meseta de ebullición del agua dura casi tres veces más tiempo que la del etanol?',
+            opciones: [
+                'Porque el agua requiere mucha más energía por gramo para vencer sus fuertes puentes de hidrógeno y pasar a vapor.',
+                'Porque el etanol tiene un punto de ebullición más alto que el agua.',
+                'Porque el agua pierde la mitad de su masa antes de comenzar a hervir.',
+                'Porque el calor latente solo aplica al agua y no a líquidos orgánicos.'
+            ],
+            correcta: 'A',
+            explicacion: 'El tiempo de la meseta es t = (m · Lv) / P. Como Lv del agua (2260 J/g) es casi 2,7 veces el del etanol (841 J/g), su meseta dura casi el triple.'
+        },
+        {
+            nivel: 6,
+            competencia: 'indagacion',
+            contexto: 'Se calientan dos bloques metálicos de distinta masa (Muestra 1 y Muestra 2) con la misma fuente térmica:',
+            visualHtml: `
+                <svg viewBox="0 0 500 180" width="100%" style="max-height:180px; display:block; margin:auto;">
+                    <line x1="55" y1="150" x2="470" y2="150" stroke="#64748b" stroke-width="2"/>
+                    <line x1="55" y1="15" x2="55" y2="150" stroke="#64748b" stroke-width="2"/>
+                    <polyline points="60,140 120,80 200,80 260,30" fill="none" stroke="#38bdf8" stroke-width="3"/>
+                    <polyline points="60,140 180,80 340,80 440,30" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6,3"/>
+                    <text x="48" y="84" text-anchor="end" fill="#fff" font-size="11">232 °C</text>
+                    <text x="165" y="68" fill="#38bdf8" font-size="11" font-weight="700">Muestra 1</text>
+                    <text x="295" y="68" fill="#f59e0b" font-size="11" font-weight="700">Muestra 2</text>
+                    <text x="260" y="172" text-anchor="middle" fill="#cbd5e1" font-size="11">Tiempo (min)</text>
+                </svg>
+            `,
+            enunciado: 'A partir de las dos curvas, ¿qué relación existe entre las muestras 1 y 2?',
+            opciones: [
+                'Son la misma sustancia pura (Tf = 232 °C), pero la Muestra 2 tiene el doble de masa que la Muestra 1.',
+                'Son sustancias diferentes porque tardan distinto tiempo en fundirse.',
+                'Tienen la misma masa, pero la Muestra 2 tiene un punto de fusión mayor.',
+                'La Muestra 1 es una mezcla y la Muestra 2 es un compuesto puro.'
+            ],
+            correcta: 'A',
+            explicacion: 'Ambas funden exactamente a 232 °C (misma sustancia, estaño), pero la Muestra 2 tarda el doble en calentarse y en completar la meseta porque posee el doble de masa.'
+        },
+        {
+            nivel: 7,
+            competencia: 'uso',
+            contexto: 'Un técnico clasifica cuatro transformaciones observadas en una planta industrial:',
+            visualHtml: `
+                <table>
+                    <thead><tr><th>Proceso</th><th>Descripción</th></tr></thead>
+                    <tbody>
+                        <tr><td>I</td><td>Destilación de alcohol etílico a 78 °C</td></tr>
+                        <tr><td>II</td><td>Oxidación de vigas de hierro formando óxido rojizo</td></tr>
+                        <tr><td>III</td><td>Sublimación de hielo seco (CO₂ sólido a gas)</td></tr>
+                        <tr><td>IV</td><td>Combustión de gas metano en una caldera</td></tr>
+                    </tbody>
+                </table>
+            `,
+            enunciado: '¿Cuáles procesos corresponden a cambios FÍSICOS y cuáles a cambios QUÍMICOS?',
+            opciones: [
+                'Físicos: I y III; Químicos: II y IV.',
+                'Físicos: I y II; Químicos: III y IV.',
+                'Físicos: II y III; Químicos: I y IV.',
+                'Físicos: III y IV; Químicos: I y II.'
+            ],
+            correcta: 'A',
+            explicacion: 'Destilar (I) y sublimar (III) son cambios de estado (físicos). Oxidar hierro (II) y quemar metano (IV) producen nuevas sustancias (químicos).'
+        },
+        {
+            nivel: 8,
+            competencia: 'explicacion',
+            contexto: 'En países con inviernos extremos, las tuberías de agua llenas pueden fracturarse cuando la temperatura desciende por debajo de 0 °C.',
+            visualHtml: `
+                <table>
+                    <thead><tr><th>Estado del agua</th><th>Temperatura</th><th>Densidad (g/cm³)</th></tr></thead>
+                    <tbody>
+                        <tr><td>Agua líquida</td><td>4 °C</td><td>1,000</td></tr>
+                        <tr><td>Hielo sólido</td><td>0 °C</td><td>0,917</td></tr>
+                    </tbody>
+                </table>
+            `,
+            enunciado: 'Usando los datos de la tabla, ¿por qué se rompen las tuberías al congelarse el agua?',
+            opciones: [
+                'Porque al congelarse la densidad disminuye y, al mantenerse constante la masa, el volumen del agua se expande ejerciendo presión.',
+                'Porque la masa de agua aumenta al formarse hielo dentro de la tubería.',
+                'Porque el hielo es más denso que el agua líquida y contrae el metal.',
+                'Porque al congelarse el agua libera gases inflamables dentro del tubo.'
+            ],
+            correcta: 'A',
+            explicacion: 'Como V = m / d, si la masa es constante y la densidad baja de 1,000 a 0,917 g/cm³, el volumen aumenta cerca de un 9%, fracturando la tubería.'
+        },
+        {
+            nivel: 9,
+            competencia: 'indagacion',
+            contexto: 'Un estudiante busca verificar si la potencia de la estufa cambia el punto de ebullición del agua. Registra los siguientes resultados con 150 g de agua a 1 atm:',
+            visualHtml: `
+                <table>
+                    <thead><tr><th>Ensayo</th><th>Potencia (W)</th><th>Tiempo para hervir (min)</th><th>Temperatura de ebullición (°C)</th></tr></thead>
+                    <tbody>
+                        <tr><td>1</td><td>400 W</td><td>8,4</td><td>100,0</td></tr>
+                        <tr><td>2</td><td>800 W</td><td>4,2</td><td>100,0</td></tr>
+                        <tr><td>3</td><td>1600 W</td><td>2,1</td><td>100,0</td></tr>
+                    </tbody>
+                </table>
+            `,
+            enunciado: '¿Qué conclusión está respaldada rigurosamente por los datos de la tabla?',
+            opciones: [
+                'Aumentar la potencia reduce inversamente el tiempo para alcanzar la ebullición, pero NO modifica la temperatura de ebullición.',
+                'A mayor potencia térmica, mayor es la temperatura máxima que alcanza el agua líquida.',
+                'El tiempo para hervir es independiente de la potencia de la estufa.',
+                'La temperatura de ebullición depende directamente del tiempo de calentamiento.'
+            ],
+            correcta: 'A',
+            explicacion: 'Al duplicar la potencia (400→800→1600 W), el tiempo cae a la mitad (8,4→4,2→2,1 min), mientras la temperatura de ebullición permanece invariable en 100,0 °C.'
+        },
+        {
+            nivel: 10,
+            competencia: 'indagacion',
+            contexto: 'Se enfrían simultáneamente dos muestras de 50 g (Sustancia A y Sustancia B) en un congelador a -20 °C y se registra su temperatura cada 2 minutos:',
+            visualHtml: `
+                <table>
+                    <thead><tr><th>Tiempo (min)</th><th>0</th><th>2</th><th>4</th><th>6</th><th>8</th><th>10</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Sustancia A (°C)</strong></td><td>30</td><td>14</td><td>0</td><td>0</td><td>0</td><td>-12</td></tr>
+                        <tr><td><strong>Sustancia B (°C)</strong></td><td>30</td><td>18</td><td>8</td><td>3</td><td>-4</td><td>-12</td></tr>
+                    </tbody>
+                </table>
+            `,
+            enunciado: '¿Cuál hipótesis explica mejor la diferencia entre la curva de enfriamiento de A y de B?',
+            opciones: [
+                'A es una sustancia pura que solidifica a 0 °C (meseta constante), mientras B es una solución/mezcla que congela gradualmente en un rango térmico.',
+                'B es agua pura porque se enfría más rápido que A entre el minuto 0 y el 2.',
+                'A nunca se congeló porque su temperatura quedó detenida en 0 °C.',
+                'Ambos son sólidos desde el minuto 0 porque terminan a -12 °C.'
+            ],
+            correcta: 'A',
+            explicacion: 'La meseta constante en 0 °C (min 4 a 8) caracteriza el cambio de fase de una sustancia pura (agua), mientras el descenso continuo sin meseta es típico de una mezcla.'
         }
     ];
 
@@ -1268,6 +1500,197 @@
             ],
             correcta: 'A',
             explicacion: 'El hielo (0,92 g/cm³) es MÁS denso que el etanol (0,81 g/cm³) y el aceite (0,91 g/cm³), por lo que se hunde en etanol, refutando que "siempre flota sobre cualquier líquido".'
+        },
+        // --- VARIANTES B (NIVELES 1 AL 10) PARA BANCO ALEATORIO ANTI-COPIA FASE 4 ---
+        {
+            nivel: 1,
+            competencia: 'uso',
+            contexto: 'Un estudiante corta una barra uniforme de aluminio de 100 g en dos trozos desiguales: uno de 70 g y otro de 30 g.',
+            visualHtml: `
+                <table>
+                    <thead><tr><th>Trozo</th><th>Masa (g)</th><th>Propiedad A</th><th>Propiedad B</th></tr></thead>
+                    <tbody>
+                        <tr><td>Grande</td><td>70</td><td>25,9 cm³</td><td>2,70 g/cm³</td></tr>
+                        <tr><td>Pequeño</td><td>30</td><td>11,1 cm³</td><td>2,70 g/cm³</td></tr>
+                    </tbody>
+                </table>
+            `,
+            enunciado: 'De acuerdo con la tabla, ¿cómo se clasifican las Propiedades A y B respectivamente?',
+            opciones: [
+                'Propiedad A es extensiva (volumen) y Propiedad B es intensiva (densidad).',
+                'Propiedad A es intensiva (densidad) y Propiedad B es extensiva (volumen).',
+                'Ambas son propiedades químicas del aluminio.',
+                'Ambas son propiedades extensivas porque cambian con la forma.'
+            ],
+            correcta: 'A',
+            explicacion: 'El volumen (Propiedad A) cambia al variar la masa (extensiva), mientras la densidad (Propiedad B = 2,70 g/cm³) permanece idéntica (intensiva).'
+        },
+        {
+            nivel: 2,
+            competencia: 'explicacion',
+            contexto: 'Durante una madrugada fría en el páramo, el vapor de agua del aire forma escarcha (cristales de hielo) directamente sobre las hojas sin pasar por rocío líquido.',
+            enunciado: '¿Cómo se denomina este cambio de estado y qué sucede con el calor?',
+            opciones: [
+                'Deposición (sublimación inversa); el vapor libera calor (proceso exotérmico).',
+                'Sublimación directa; las hojas absorben hielo líquido.',
+                'Fusión inversa; el vapor absorbe calor del ambiente.',
+                'Evaporación rápida; el agua líquida gana energía cinética.'
+            ],
+            correcta: 'A',
+            explicacion: 'El paso directo de gas a sólido se llama deposición o sublimación inversa y es exotérmico (libera calor).'
+        },
+        {
+            nivel: 3,
+            competencia: 'uso',
+            contexto: 'Observa la fotografía de laboratorio de una columna de densidades con tres líquidos inmiscibles y dos sólidos:',
+            visualHtml: `<figure class="ps-img-figure" style="margin:0;"><img src="img_ps11_m01_densidad.jpg" alt="Columna de densidades"></figure>`,
+            enunciado: 'Si la glicerina tiene d = 1,26 g/mL, el agua d = 1,00 g/mL y el aceite d = 0,85 g/mL, ¿qué valor es posible para la densidad del cubo metálico ubicado entre el agua y la glicerina?',
+            opciones: [
+                '1,12 g/cm³',
+                '0,75 g/cm³',
+                '1,45 g/cm³',
+                '0,92 g/cm³'
+            ],
+            correcta: 'A',
+            explicacion: 'Para hundirse en agua (> 1,00) y flotar sobre glicerina (< 1,26), su densidad debe estar estrictamente entre 1,00 y 1,26 g/cm³ (1,12 g/cm³).'
+        },
+        {
+            nivel: 4,
+            competencia: 'indagacion',
+            contexto: 'Un estudiante mide el volumen de una piedra por desplazamiento de agua: nivel inicial 25,0 mL, nivel final 40,0 mL. En la balanza, la piedra registra 45,0 g.',
+            visualHtml: `
+                <table>
+                    <thead><tr><th>Masa piedra</th><th>Volumen inicial agua</th><th>Volumen final agua + piedra</th></tr></thead>
+                    <tbody><tr><td>45,0 g</td><td>25,0 mL</td><td>40,0 mL</td></tr></tbody>
+                </table>
+            `,
+            enunciado: '¿Cuál es la densidad de la piedra?',
+            opciones: [
+                '3,0 g/mL',
+                '1,8 g/mL',
+                '1,125 g/mL',
+                '0,33 g/mL'
+            ],
+            correcta: 'A',
+            explicacion: 'Volumen de la piedra = 40,0 - 25,0 = 15,0 mL. Densidad = 45,0 g / 15,0 mL = 3,0 g/mL.'
+        },
+        {
+            nivel: 5,
+            competencia: 'explicacion',
+            contexto: 'Observa el montaje de laboratorio donde un vaso de agua hierve sobre una plancha térmica mientras se registra la temperatura con un termómetro digital:',
+            visualHtml: `<figure class="ps-img-figure" style="margin:0;"><img src="img_ps11_m01_ebullicion.jpg" alt="Agua hirviendo con termómetro"></figure>`,
+            enunciado: 'Si el estudiante duplica la potencia de la plancha cuando el agua ya está hirviendo a 100 °C (1 atm), ¿qué ocurrirá con la lectura del termómetro y la rapidez de evaporación?',
+            opciones: [
+                'La temperatura seguirá en 100 °C, pero el agua se evaporará el doble de rápido.',
+                'La temperatura subirá inmediatamente a 200 °C mientras el agua sigue líquida.',
+                'La temperatura bajará a 90 °C por exceso de burbujas.',
+                'Ni la temperatura ni la rapidez de evaporación cambiarán.'
+            ],
+            correcta: 'A',
+            explicacion: 'Mientras quede agua líquida a 1 atm, la temperatura permanece fija en 100 °C; el exceso de potencia solo aporta calor latente más rápido, acelerando la ebullición.'
+        },
+        {
+            nivel: 6,
+            competencia: 'indagacion',
+            contexto: 'La gráfica representa el calentamiento de una sustancia pura X que parte del estado sólido:',
+            visualHtml: `
+                <svg viewBox="0 0 500 180" width="100%" style="max-height:180px; display:block; margin:auto;">
+                    <line x1="55" y1="150" x2="470" y2="150" stroke="#64748b" stroke-width="2"/>
+                    <line x1="55" y1="15" x2="55" y2="150" stroke="#64748b" stroke-width="2"/>
+                    <polyline points="60,140 120,110 210,110 300,50 410,50 460,25" fill="none" stroke="#10b981" stroke-width="3"/>
+                    <text x="48" y="114" text-anchor="end" fill="#38bdf8" font-size="11">41 °C</text>
+                    <text x="48" y="54" text-anchor="end" fill="#ff3b6b" font-size="11">182 °C</text>
+                    <text x="165" y="102" text-anchor="middle" fill="#bae6fd" font-size="10">Meseta 1</text>
+                    <text x="355" y="42" text-anchor="middle" fill="#fecdd3" font-size="10">Meseta 2</text>
+                    <text x="260" y="172" text-anchor="middle" fill="#cbd5e1" font-size="11">Calor suministrado (kJ)</text>
+                </svg>
+            `,
+            enunciado: 'Si esta sustancia X se guarda en un laboratorio a 25 °C y luego se calienta hasta 100 °C, ¿qué estados físicos tendrá a 25 °C y a 100 °C?',
+            opciones: [
+                'Sólido a 25 °C y líquido a 100 °C.',
+                'Líquido a 25 °C y gas a 100 °C.',
+                'Sólido a 25 °C y gas a 100 °C.',
+                'Líquido a 25 °C y líquido a 100 °C.'
+            ],
+            correcta: 'A',
+            explicacion: 'Como Tf = 41 °C y Te = 182 °C: a 25 °C (< 41 °C) es sólido; a 100 °C (entre 41 y 182 °C) es líquido.'
+        },
+        {
+            nivel: 7,
+            competencia: 'uso',
+            contexto: 'Un barco de carga navega desde un río de agua dulce (d = 1,00 g/cm³) hacia el mar abierto (agua salada, d = 1,03 g/cm³) sin cambiar su carga.',
+            enunciado: 'Al entrar al mar, ¿cómo cambia la línea de flotación del barco y por qué?',
+            opciones: [
+                'El barco flota un poco más arriba (se sumerge menos), porque el agua salada es más densa y ejerce mayor empuje por unidad de volumen.',
+                'El barco se hunde más porque la sal aumenta la masa del casco.',
+                'La línea de flotación no cambia porque la densidad del barco es la misma.',
+                'El barco solo flota en agua salada y se hundiría inmediatamente en el río.'
+            ],
+            correcta: 'A',
+            explicacion: 'A mayor densidad del líquido (1,03 vs 1,00 g/cm³), se necesita desplazar menor volumen de agua para equilibrar el mismo peso del barco.'
+        },
+        {
+            nivel: 8,
+            competencia: 'explicacion',
+            contexto: 'Un científico observa que el gas propano en un cilindro doméstico se encuentra en estado líquido a temperatura ambiente (25 °C), aunque su punto de ebullición normal a 1 atm es -42 °C.',
+            enunciado: '¿Qué condición dentro del cilindro mantiene al propano en estado líquido a 25 °C?',
+            opciones: [
+                'La alta presión interna acerca las moléculas y eleva el punto de ebullición por encima de 25 °C.',
+                'El cilindro metálico mantiene el interior congelado por debajo de -42 °C.',
+                'El propano reacciona con el acero cambiando su fórmula química.',
+                'La ausencia de oxígeno impide que el propano se evapore.'
+            ],
+            correcta: 'A',
+            explicacion: 'Al comprimir un gas a alta presión dentro del cilindro, su punto de licuefacción/ebullición aumenta por encima de la temperatura ambiente, manteniéndolo líquido.'
+        },
+        {
+            nivel: 9,
+            competencia: 'indagacion',
+            contexto: 'Para determinar cuál de tres metales (Al, Fe, Cu) tiene mayor densidad, un grupo propone cuatro procedimientos. ¿Cuál es el diseño experimental más riguroso?',
+            visualHtml: `
+                <table>
+                    <thead><tr><th>Diseño</th><th>Variable independiente</th><th>Variables de control</th><th>Variable dependiente</th></tr></thead>
+                    <tbody>
+                        <tr><td>1</td><td>Tipo de metal</td><td>Igual volumen (10 cm³) y temperatura (20 °C)</td><td>Masa medida en balanza (g)</td></tr>
+                        <tr><td>2</td><td>Tipo de metal</td><td>Distinto volumen y distinta masa</td><td>Color del metal</td></tr>
+                        <tr><td>3</td><td>Temperatura</td><td>Igual masa de aluminio</td><td>Volumen desplazado</td></tr>
+                        <tr><td>4</td><td>Forma del bloque</td><td>Igual metal (hierro)</td><td>Punto de fusión</td></tr>
+                    </tbody>
+                </table>
+            `,
+            enunciado: '¿Qué diseño responde directamente la pregunta de investigación con control correcto de variables?',
+            opciones: [
+                'Diseño 1, porque al fijar igual volumen para los tres metales, el de mayor masa tendrá directamente mayor densidad.',
+                'Diseño 2, porque el color permite distinguir metales puros sin usar balanza.',
+                'Diseño 3, porque solo evalúa el aluminio a distintas temperaturas.',
+                'Diseño 4, porque el punto de fusión es igual a la densidad.'
+            ],
+            correcta: 'A',
+            explicacion: 'Como d = m / V, si V es constante (10 cm³) para los tres metales, la masa medida (variable dependiente) ordena directamente los metales por densidad.'
+        },
+        {
+            nivel: 10,
+            competencia: 'indagacion',
+            contexto: 'Un laboratorio recibe una muestra líquida desconocida y realiza tres pruebas independientes:',
+            visualHtml: `
+                <table>
+                    <thead><tr><th>Prueba</th><th>Resultado obtenido</th></tr></thead>
+                    <tbody>
+                        <tr><td>Densidad a 20 °C</td><td>0,79 g/mL</td></tr>
+                        <tr><td>Curva de calentamiento (1 atm)</td><td>Meseta plana única de ebullición a 78,4 °C</td></tr>
+                        <tr><td>Ensayo de llama</td><td>Arde con llama azul pálido formando CO₂ y H₂O</td></tr>
+                    </tbody>
+                </table>
+            `,
+            enunciado: 'Con base en el conjunto completo de evidencias, ¿qué clasificación e identificación son más sólidas?',
+            opciones: [
+                'Es una sustancia pura combustible (compatible con etanol), comprobada por su meseta plana de ebullición y propiedades intensivas consistentes.',
+                'Es una mezcla de agua y aceite porque arde con llama azul.',
+                'Es agua pura con impurezas porque su densidad es menor a 1,00 g/mL.',
+                'No puede ser una sustancia pura porque presentó un cambio químico en la prueba de llama.'
+            ],
+            correcta: 'A',
+            explicacion: 'La meseta de ebullición constante a 78,4 °C confirma una sustancia pura (no mezcla), y junto con d = 0,79 g/mL y combustión limpia identifica al etanol.'
         }
     ];
 

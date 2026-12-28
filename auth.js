@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const isAvesPage = currentPage.includes('aves');
 
     // Páginas que requieren autenticación (las aves son de libre consulta para todos)
-    const isProtected = !isAvesPage && currentPage !== 'autoevaluacion.html' && (currentPage.includes('practica') || currentPage.includes('evaluacion') || currentPage.includes('juego'));
+    const isProtected = !isAvesPage && currentPage !== 'autoevaluacion.html' && (currentPage.includes('practica') || currentPage.includes('evaluacion') || currentPage.includes('juego') || currentPage.includes('presaber11'));
     // Páginas exclusivas para invitados (login, registro)
     const isAuthPage = currentPage === 'login.html' || currentPage === 'registro.html' || currentPage === 'recuperar.html';
 
@@ -123,7 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (href.includes('aves')) {
                 return; // Permitir cualquier enlace relacionado con aves (catalogo_aves, practica_aves, etc.)
             }
-            if (href && (href.includes('practica') || href.includes('evaluacion') || href.includes('juego'))) {
+            if (href && (href.includes('practica') || href.includes('evaluacion') || href.includes('juego') || href.includes('presaber11'))) {
                 // Cambiar el estilo para que parezca deshabilitado
                 link.style.background = '#555';
                 link.style.color = '#999';

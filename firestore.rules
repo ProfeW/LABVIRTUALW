@@ -20,6 +20,11 @@ service cloud.firestore {
       allow read, write: if true;
     }
 
+    // 2.2 Progreso individual por módulo de PreSaber 11
+    match /progreso_presaber11/{document=**} {
+      allow read, write: if true;
+    }
+
     // 3. Catálogo de aves (consulta y registro)
     match /catalogo_aves/{document=**} {
       allow read, write: if true;
