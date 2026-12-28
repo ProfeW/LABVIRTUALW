@@ -6,99 +6,257 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>Resultados de Evaluaciones</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <title>Resultados y Calificaciones — LabVirtual W</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Fira+Code:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS para exportación moderna .xlsx -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
     <style>
-        :root { --color-primario: #9b59b6; --color-oscuro: #1a1a2e; --color-texto: #ffffff; }
-        body { font-family: 'Poppins', sans-serif; background-color: var(--color-oscuro); color: var(--color-texto); padding: 20px; line-height: 1.6; background-image: linear-gradient(rgba(26, 26, 46, 0.85), rgba(26, 26, 46, 0.95)), url('https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-attachment: fixed; }
-        .contenedor { max-width: 1000px; margin: 40px auto; background: rgba(20,20,35,0.95); padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border-top: 5px solid var(--color-primario); }
-        h1 { color: var(--color-primario); font-size: 2.5rem; margin-bottom: 20px; text-align: center; }
-        
-        .cargando { text-align: center; font-size: 1.2rem; color: #4facfe; padding: 40px; }
-        
-        /* Acordeones */
-        .acordeon { background: rgba(255,255,255,0.05); margin-bottom: 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); overflow: hidden; }
-        .acordeon-header { background: rgba(0,0,0,0.3); padding: 20px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 1.2rem; transition: 0.3s; }
-        .acordeon-header:hover { background: rgba(155, 89, 182, 0.3); }
-        .acordeon-header i { transition: transform 0.3s; }
-        .acordeon-header.activo i { transform: rotate(180deg); color: var(--color-primario); }
-        .acordeon-body { padding: 0 20px; max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out; background: rgba(0,0,0,0.2); }
-        .acordeon-body.abierto { padding: 20px; max-height: 2000px; /* valor alto para permitir expansión */ transition: max-height 0.5s ease-in; }
+        :root {
+            --color-primario: #9b59b6;
+            --color-cian: #00f2fe;
+            --color-oscuro: #1a1a2e;
+            --color-texto: #ffffff;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--color-oscuro);
+            color: var(--color-texto);
+            padding: 20px;
+            line-height: 1.5;
+            background-image: linear-gradient(rgba(11, 15, 25, 0.9), rgba(26, 26, 46, 0.96)), url('https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-attachment: fixed;
+            min-height: 100vh;
+            margin: 0;
+        }
 
-        /* Tabla de resultados */
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); }
-        th { background: rgba(155, 89, 182, 0.2); color: #fff; font-weight: 600; }
-        tr:hover { background: rgba(255,255,255,0.05); }
-        .nota-alta { color: #2ecc71; font-weight: bold; }
-        .nota-media { color: #f1c40f; font-weight: bold; }
-        .nota-baja { color: #e74c3c; font-weight: bold; }
+        .layout-grid { display: grid; grid-template-columns: 290px 1fr; gap: 22px; max-width: 1520px; margin: 20px auto; }
+        .sidebar-filtros {
+            background: rgba(15, 23, 42, 0.94);
+            padding: 24px 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border-top: 4px solid #3498db;
+            height: fit-content;
+            position: sticky;
+            top: 24px;
+            border-left: 1px solid rgba(255,255,255,0.08);
+            border-right: 1px solid rgba(255,255,255,0.08);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .sidebar-filtros h3 { color: #38bdf8; margin: 0 0 16px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; font-size: 1.15rem; }
+        .filter-group { margin-bottom: 14px; }
+        .filter-group label { display: block; font-size: 0.84rem; margin-bottom: 5px; color: #cbd5e1; font-weight: 600; }
+        .filter-group select, .filter-group input {
+            width: 100%; padding: 9px 11px; border-radius: 7px;
+            background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.2);
+            color: white; font-family: 'Poppins', sans-serif; font-size: 0.88rem;
+        }
+        .filter-group select:focus, .filter-group input:focus { outline: none; border-color: var(--color-cian); }
 
-        .btn-volver { display: inline-block; margin-bottom: 20px; color: #4facfe; text-decoration: none; font-weight: 600; transition: 0.3s; }
-        .btn-volver:hover { color: #fff; transform: translateX(-5px); }
-        
-        .sin-datos { text-align: center; color: #aaa; padding: 20px; font-style: italic; }
+        .btn-descargar {
+            width: 100%; padding: 11px; background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer;
+            transition: 0.25s; margin-top: 12px; display: flex; align-items: center; justify-content: center;
+            gap: 8px; font-family: 'Poppins', sans-serif; font-size: 0.9rem;
+        }
+        .btn-descargar:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(46,204,113,0.35); }
 
-        /* --- NUEVO LAYOUT Y FILTROS --- */
-        .layout-grid { display: grid; grid-template-columns: 280px 1fr; gap: 20px; max-width: 1400px; margin: 40px auto; }
-        .sidebar-filtros { background: rgba(20,20,35,0.95); padding: 30px 20px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border-top: 5px solid #3498db; height: fit-content; position: sticky; top: 40px; }
-        .sidebar-filtros h3 { color: #3498db; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; font-size: 1.3rem;}
-        .filter-group { margin-bottom: 15px; }
-        .filter-group label { display: block; font-size: 0.9rem; margin-bottom: 5px; color: #ccc; }
-        .filter-group select, .filter-group input { width: 100%; padding: 10px; border-radius: 5px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.2); color: white; font-family: 'Poppins', sans-serif;}
-        .filter-group select:focus, .filter-group input:focus { outline: none; border-color: #3498db; }
-        .btn-descargar { width: 100%; padding: 12px; background: #2ecc71; color: white; border: none; border-radius: 5px; font-weight: 600; cursor: pointer; transition: 0.3s; margin-top: 20px; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Poppins', sans-serif;}
-        .btn-descargar:hover { background: #27ae60; transform: translateY(-2px); }
-        .contenedor { max-width: 100%; margin: 0; }
-        @media (max-width: 900px) { .layout-grid { grid-template-columns: 1fr; } .sidebar-filtros { position: relative; top: 0; } }
+        .btn-volver { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; color: #4facfe; text-decoration: none; font-weight: 600; transition: 0.25s; font-size: 0.9rem; }
+        .btn-volver:hover { color: #fff; transform: translateX(-4px); }
+
+        .contenedor {
+            background: rgba(15, 23, 42, 0.94);
+            padding: 28px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border-top: 4px solid var(--color-primario);
+            min-width: 0;
+        }
+
+        /* PESTAÑAS PRINCIPALES */
+        .main-tabs {
+            display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;
+            border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 14px;
+        }
+        .main-tab-btn {
+            padding: 11px 22px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14);
+            background: rgba(255,255,255,0.04); color: #94a3b8; font-weight: 700;
+            font-size: 0.94rem; cursor: pointer; display: inline-flex; align-items: center;
+            gap: 9px; transition: 0.25s; font-family: 'Poppins', sans-serif;
+        }
+        .main-tab-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+        .main-tab-btn.active {
+            background: linear-gradient(135deg, rgba(168,85,247,0.28), rgba(0,242,254,0.18));
+            border-color: var(--color-cian); color: #fff;
+            box-shadow: 0 0 16px rgba(0,242,254,0.22);
+        }
+
+        /* MÉTRICAS PRESABER 11 */
+        .ps-kpis {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px; margin-bottom: 22px;
+        }
+        .ps-kpi {
+            background: rgba(0,0,0,0.42); border: 1px solid rgba(255,255,255,0.09);
+            border-left: 4px solid var(--color-cian); border-radius: 10px; padding: 14px;
+        }
+        .ps-kpi .lbl { font-size: 0.72rem; text-transform: uppercase; color: #94a3b8; font-weight: 700; }
+        .ps-kpi .val { font-size: 1.55rem; font-weight: 800; color: #fff; margin-top: 3px; font-family: 'Fira Code', monospace; }
+
+        /* ACORDEONES */
+        .acordeon { background: rgba(255,255,255,0.04); margin-bottom: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); overflow: hidden; }
+        .acordeon-header {
+            background: rgba(0,0,0,0.35); padding: 14px 18px; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center;
+            font-weight: 700; font-size: 1rem; transition: 0.25s;
+        }
+        .acordeon-header:hover { background: rgba(155, 89, 182, 0.25); }
+        .acordeon-header i.fa-chevron-down { transition: transform 0.25s; }
+        .acordeon-header.activo i.fa-chevron-down { transform: rotate(180deg); color: var(--color-cian); }
+        .acordeon-body { display: none; padding: 12px; background: rgba(0,0,0,0.22); }
+        .acordeon-body.abierto { display: block; }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        th { background: rgba(155, 89, 182, 0.22); color: #f8fafc; font-weight: 700; white-space: nowrap; font-size: 0.78rem; text-transform: uppercase; }
+        tr:hover td { background: rgba(255,255,255,0.04); }
+
+        .nota-alta { color: #2ecc71; font-weight: 800; }
+        .nota-media { color: #f1c40f; font-weight: 800; }
+        .nota-baja { color: #ff3b6b; font-weight: 800; }
+
+        .pill-tri {
+            font-family: 'Fira Code', monospace; font-weight: 800; padding: 3px 9px;
+            border-radius: 6px; font-size: 0.84rem; display: inline-block; white-space: nowrap;
+        }
+        .lvl-4 { background: rgba(46,204,113,0.18); color: #2ecc71; border: 1px solid rgba(46,204,113,0.45); }
+        .lvl-3 { background: rgba(0,242,254,0.16); color: #00f2fe; border: 1px solid rgba(0,242,254,0.45); }
+        .lvl-2 { background: rgba(245,158,11,0.18); color: #f59e0b; border: 1px solid rgba(245,158,11,0.45); }
+        .lvl-1 { background: rgba(255,59,107,0.18); color: #ff3b6b; border: 1px solid rgba(255,59,107,0.45); }
+
+        .comp-mini { display: flex; flex-direction: column; gap: 3px; min-width: 78px; }
+        .comp-bar-bg { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; }
+        .comp-bar-fill { height: 100%; border-radius: 999px; }
+
+        .cargando { text-align: center; font-size: 1.1rem; color: #4facfe; padding: 45px; }
+        .sin-datos { text-align: center; color: #94a3b8; padding: 32px; font-style: italic; }
+
+        .role-pill {
+            display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700;
+            padding: 4px 12px; border-radius: 999px; margin-bottom: 14px;
+        }
+
+        @media (max-width: 950px) {
+            .layout-grid { grid-template-columns: 1fr; }
+            .sidebar-filtros { position: relative; top: 0; }
+        }
     </style>
 </head>
 <body>
     <div class="layout-grid">
-        <!-- BARRA LATERAL FILTROS -->
+        <!-- BARRA LATERAL DE FILTROS -->
         <aside class="sidebar-filtros">
-            <a href="inicio.html" class="btn-volver" style="display:block; margin-bottom:20px;"><i class="fa-solid fa-arrow-left"></i> Volver al Inicio</a>
-            <h3><i class="fa-solid fa-filter"></i> Filtros</h3>
-            <div class="filter-group">
-                <label>Asignatura</label>
-                <select id="filter-asig" onchange="aplicarFiltros()">
-                    <option value="TODAS">Todas</option>
-                    <option value="Física">Física</option>
-                    <option value="Química">Química</option>
-                    <option value="Biología">Biología</option>
-                    <option value="PreSaber 11">PreSaber 11 (ICFES)</option>
-                </select>
+            <a href="inicio.html" class="btn-volver"><i class="fa-solid fa-arrow-left"></i> Volver al Inicio</a>
+            <div id="role-badge-container"></div>
+
+            <!-- FILTROS PESTAÑA 1: ACADÉMICAS -->
+            <div id="filtros-academicas">
+                <h3><i class="fa-solid fa-filter"></i> Filtros Académicos</h3>
+                <div class="filter-group">
+                    <label>Asignatura</label>
+                    <select id="filter-asig" onchange="aplicarFiltrosAcademicas()">
+                        <option value="TODAS">Todas</option>
+                        <option value="Física">Física</option>
+                        <option value="Química">Química</option>
+                        <option value="Biología">Biología</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Grado</label>
+                    <select id="filter-grado" onchange="aplicarFiltrosAcademicas()">
+                        <option value="TODOS">Todos</option>
+                        <option value="Grado 6">Sexto (6)</option>
+                        <option value="Grado 7">Séptimo (7)</option>
+                        <option value="Grado 8">Octavo (8)</option>
+                        <option value="Grado 9">Noveno (9)</option>
+                        <option value="Grado 10">Décimo (10)</option>
+                        <option value="Grado 11">Once (11)</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Periodo</label>
+                    <select id="filter-periodo" onchange="aplicarFiltrosAcademicas()">
+                        <option value="TODOS">Todos</option>
+                        <option value="1">Periodo 1</option>
+                        <option value="2">Periodo 2</option>
+                        <option value="3">Periodo 3</option>
+                        <option value="4">Periodo 4</option>
+                    </select>
+                </div>
+                <div class="filter-group" id="wrap-buscar-acad">
+                    <label>Estudiante</label>
+                    <input type="text" id="filter-nombre" placeholder="Buscar nombre o documento..." oninput="aplicarFiltrosAcademicas()">
+                </div>
+                <button class="btn-descargar" onclick="descargarExcelAcademicas()"><i class="fa-solid fa-file-excel"></i> Exportar Académicas (.xlsx)</button>
             </div>
-            <div class="filter-group">
-                <label>Grado</label>
-                <select id="filter-grado" onchange="aplicarFiltros()">
-                    <option value="TODOS">Todos</option>
-                    <option value="Grado 6">Sexto (6)</option>
-                    <option value="Grado 7">Séptimo (7)</option>
-                    <option value="Grado 8">Octavo (8)</option>
-                    <option value="Grado 9">Noveno (9)</option>
-                    <option value="Grado 10">Décimo (10)</option>
-                    <option value="Grado 11">Once (11)</option>
-                </select>
+
+            <!-- FILTROS PESTAÑA 2: PRESABER 11 (ICFES) -->
+            <div id="filtros-presaber" style="display: none;">
+                <h3 style="color:#00f2fe;"><i class="fa-solid fa-graduation-cap"></i> Filtros PreSaber 11</h3>
+                <div class="filter-group">
+                    <label>Área ICFES</label>
+                    <select id="ps-filter-area" onchange="aplicarFiltrosPreSaber()">
+                        <option value="TODAS">Todas las Áreas</option>
+                        <option value="Química">Química</option>
+                        <option value="Física">Física</option>
+                        <option value="Biología">Biología</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Módulo / Evaluación</label>
+                    <select id="ps-filter-modulo" onchange="aplicarFiltrosPreSaber()">
+                        <option value="TODOS">Todos los Módulos</option>
+                        <option value="1">Módulo 01</option>
+                        <option value="2">Módulo 02</option>
+                        <option value="3">Módulo 03</option>
+                        <option value="4">Módulo 04</option>
+                        <option value="5">Módulo 05</option>
+                        <option value="6">Módulo 06</option>
+                        <option value="7">Módulo 07</option>
+                        <option value="8">Módulo 08</option>
+                        <option value="9">Módulo 09</option>
+                        <option value="10">Módulo 10</option>
+                        <option value="11">Módulo 11</option>
+                        <option value="12">Módulo 12</option>
+                        <option value="13">Módulo 13</option>
+                        <option value="14">Módulo 14</option>
+                        <option value="15">Módulo 15</option>
+                        <option value="0">Evaluación Final (25 Preguntas)</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Nivel de Desempeño</label>
+                    <select id="ps-filter-nivel" onchange="aplicarFiltrosPreSaber()">
+                        <option value="TODOS">Todos los Niveles</option>
+                        <option value="4">Nivel 4 (71–100)</option>
+                        <option value="3">Nivel 3 (56–70)</option>
+                        <option value="2">Nivel 2 (41–55)</option>
+                        <option value="1">Nivel 1 (0–40)</option>
+                    </select>
+                </div>
+                <div class="filter-group" id="wrap-buscar-ps">
+                    <label>Estudiante / Documento</label>
+                    <input type="text" id="ps-filter-nombre" placeholder="Buscar estudiante..." oninput="aplicarFiltrosPreSaber()">
+                </div>
+                <button class="btn-descargar" onclick="descargarExcelPreSaber()"><i class="fa-solid fa-file-excel"></i> Exportar PreSaber 11 (.xlsx)</button>
             </div>
-            <div class="filter-group">
-                <label>Periodo</label>
-                <select id="filter-periodo" onchange="aplicarFiltros()">
-                    <option value="TODOS">Todos</option>
-                    <option value="1">Periodo 1</option>
-                    <option value="2">Periodo 2</option>
-                    <option value="3">Periodo 3</option>
-                    <option value="4">Periodo 4</option>
-                </select>
-            </div>
-            <div class="filter-group">
-                <label>Estudiante</label>
-                <input type="text" id="filter-nombre" placeholder="Buscar nombre..." onkeyup="aplicarFiltros()">
-            </div>
-            <button class="btn-descargar" onclick="descargarExcel()"><i class="fa-solid fa-file-excel"></i> Descargar Excel</button>
-            <div id="btn-autoeval-wrapper" style="display: none; margin-top: 15px;">
-                <a href="resultados_autoevaluacion.html" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px; background: linear-gradient(135deg, #f39c12, #d35400); color: white; text-decoration: none; border-radius: 5px; font-weight: 600; box-shadow: 0 4px 12px rgba(243, 156, 18, 0.35); text-align: center; font-size: 0.9rem;">
+
+            <div id="btn-autoeval-wrapper" style="display: none; margin-top: 14px;">
+                <a href="resultados_autoevaluacion.html" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px; background: linear-gradient(135deg, #f39c12, #d35400); color: white; text-decoration: none; border-radius: 8px; font-weight: 700; font-size: 0.88rem;">
                     <i class="fa-solid fa-clipboard-check"></i> Ver Autoevaluaciones
                 </a>
             </div>
@@ -106,23 +264,44 @@
 
         <!-- CONTENIDO PRINCIPAL -->
         <div class="contenedor">
-            <h1 style="text-align: left; margin-bottom:5px;"><i class="fa-solid fa-chart-bar"></i> Calificaciones</h1>
-            <p style="color:#ddd; margin-bottom: 40px; text-align: left;">Historial de calificaciones de prácticas y evaluaciones de Física, Química y Biología.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                <div>
+                    <h1 style="margin:0; font-size:1.85rem; color:#fff;"><i class="fa-solid fa-chart-bar" style="color:#a855f7;"></i> Centro de Calificaciones</h1>
+                    <p id="subtitulo-vista" style="color:#94a3b8; margin:4px 0 0; font-size:0.9rem;">Consulta tus calificaciones académicas y tu analítica detallada de PreSaber 11 (ICFES).</p>
+                </div>
+            </div>
 
-        <div id="cargando" class="cargando">
-            <i class="fa-solid fa-spinner fa-spin fa-2x"></i><br><br>Conectando con la base de datos...
-        </div>
+            <!-- PESTAÑAS DE SECCIÓN -->
+            <div class="main-tabs">
+                <button class="main-tab-btn active" id="tab-btn-presaber" onclick="cambiarSeccion('presaber')">
+                    <i class="fa-solid fa-graduation-cap" style="color:#00f2fe;"></i> Resultados PreSaber 11 (ICFES)
+                </button>
+                <button class="main-tab-btn" id="tab-btn-academicas" onclick="cambiarSeccion('academicas')">
+                    <i class="fa-solid fa-flask" style="color:#a855f7;"></i> Calificaciones Académicas
+                </button>
+            </div>
 
-        <div id="contenedor-resultados" style="display: none;"></div>
+            <div id="cargando" class="cargando">
+                <i class="fa-solid fa-spinner fa-spin fa-2x"></i><br><br>Conectando con Firestore...
+            </div>
+
+            <!-- SECCIÓN PRESABER 11 -->
+            <div id="seccion-presaber" style="display: none;">
+                <div class="ps-kpis" id="ps-kpis"></div>
+                <div id="contenedor-presaber"></div>
+            </div>
+
+            <!-- SECCIÓN ACADÉMICAS -->
+            <div id="seccion-academicas" style="display: none;">
+                <div id="contenedor-resultados"></div>
+            </div>
         </div>
     </div>
 
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-    <!-- Archivo de configuración local -->
-    <script src="auth.js?v=20261228"></script>
+    <script src="auth.js?v=20261228m15"></script>
     <script>
         if (typeof firebase !== 'undefined' && !firebase.apps.length) {
             firebase.initializeApp({
@@ -135,104 +314,350 @@
             });
         }
         const db = typeof firebase !== 'undefined' ? firebase.firestore() : null;
-    </script>
-    <script>
+
+        let esDocente = false;
+        let usuarioActual = null;
+        let seccionActiva = 'presaber';
+
+        window.datosGlobales = [];
+        window.datosAcademicosFiltrados = [];
+        window.datosPreSaberGlobales = [];
+        window.datosPreSaberFiltrados = [];
+
         document.addEventListener('DOMContentLoaded', () => {
             if (!db) {
-                document.getElementById('cargando').innerHTML = "<span style='color:#e74c3c;'><i class='fa-solid fa-triangle-exclamation'></i> Error: No se pudo conectar a Firebase.</span>";
+                document.getElementById('cargando').innerHTML = "<span style='color:#e74c3c;'>Error: No se pudo conectar a Firebase.</span>";
                 return;
             }
-
             const userLocal = JSON.parse(localStorage.getItem('usuario_labvirtual'));
-            if (userLocal) {
-                if (userLocal.usuario === 'profew') {
-                    const btnAuto = document.getElementById('btn-autoeval-wrapper');
-                    if (btnAuto) btnAuto.style.display = 'block';
-                }
-                cargarResultados(userLocal);
-            } else {
+            if (!userLocal) {
                 document.getElementById('cargando').innerHTML = "<span style='color:#e74c3c;'><i class='fa-solid fa-lock'></i> Debes iniciar sesión para ver los resultados.</span>";
+                return;
             }
+            usuarioActual = userLocal;
+            esDocente = (userLocal.usuario === 'profew');
+
+            const badgeBox = document.getElementById('role-badge-container');
+            if (esDocente) {
+                badgeBox.innerHTML = `<span class="role-pill" style="background:rgba(241,196,15,0.18); color:#f1c40f; border:1px solid #f1c40f;"><i class="fa-solid fa-user-shield"></i> Vista Docente (Todos los estudiantes)</span>`;
+                document.getElementById('btn-autoeval-wrapper').style.display = 'block';
+            } else {
+                badgeBox.innerHTML = `<span class="role-pill" style="background:rgba(46,204,113,0.16); color:#2ecc71; border:1px solid #2ecc71;"><i class="fa-solid fa-user-graduate"></i> Solo mis resultados (${userLocal.nombre.split(' ')[0]})</span>`;
+                document.getElementById('wrap-buscar-acad').style.display = 'none';
+                document.getElementById('wrap-buscar-ps').style.display = 'none';
+            }
+
+            cargarResultados(userLocal);
         });
 
-                window.datosGlobales = [];
-        window.datosFiltrados = [];
+        function cambiarSeccion(sec) {
+            seccionActiva = sec;
+            document.getElementById('tab-btn-presaber').classList.toggle('active', sec === 'presaber');
+            document.getElementById('tab-btn-academicas').classList.toggle('active', sec === 'academicas');
+            document.getElementById('filtros-presaber').style.display = sec === 'presaber' ? 'block' : 'none';
+            document.getElementById('filtros-academicas').style.display = sec === 'academicas' ? 'block' : 'none';
+
+            if (document.getElementById('cargando').style.display === 'none') {
+                document.getElementById('seccion-presaber').style.display = sec === 'presaber' ? 'block' : 'none';
+                document.getElementById('seccion-academicas').style.display = sec === 'academicas' ? 'block' : 'none';
+            }
+        }
 
         function cargarResultados(user) {
             let query = db.collection('evaluaciones');
+            // PRIVACIDAD ESTRICTA: solo profew lee todos los estudiantes; el estudiante solo lee los suyos
             if (user.usuario !== 'profew') {
                 query = query.where('usuario', '==', user.usuario);
             }
 
-            query.get()
-              .then(snapshot => {
-                  document.getElementById('cargando').style.display = 'none';
-                  const contenedor = document.getElementById('contenedor-resultados');
-                  contenedor.style.display = 'block';
+            query.get().then(snapshot => {
+                document.getElementById('cargando').style.display = 'none';
+                window.datosGlobales = [];
+                window.datosPreSaberGlobales = [];
 
-                  if (snapshot.empty) {
-                      contenedor.innerHTML = "<div class='sin-datos'><i class='fa-solid fa-folder-open'></i> Aún no has completado ninguna evaluación.</div>";
-                      return;
-                  }
+                snapshot.forEach(doc => {
+                    const d = doc.data();
+                    d.id = doc.id;
+                    const lower = (d.tema || '').toLowerCase();
+                    if (lower.includes('autoevaluación') || lower.includes('autoevaluacion')) return;
 
-                  window.datosGlobales = [];
-                  snapshot.forEach(doc => {
-                      let d = doc.data();
-                      d.id = doc.id;
-                      window.datosGlobales.push(d);
-                  });
-                  
-                  window.datosGlobales.sort((a, b) => {
-                      if (!a.fecha || !b.fecha) return 0;
-                      return b.fecha.toMillis() - a.fecha.toMillis();
-                  });
+                    if (d.tipo === 'presaber11_formal' || d.tipo === 'presaber11_final' || lower.includes('presaber 11')) {
+                        window.datosPreSaberGlobales.push(normalizarPreSaber(d));
+                    } else {
+                        window.datosGlobales.push(d);
+                    }
+                });
 
-                  aplicarFiltros();
-              })
-              .catch(err => {
-                  console.error("Error obteniendo resultados:", err);
-                  document.getElementById('cargando').innerHTML = "<span style='color:#e74c3c;'><i class='fa-solid fa-triangle-exclamation'></i> Error al obtener datos: " + err.message + "</span>";
-              });
+                const sortByFechaDesc = (a, b) => {
+                    const ta = a.fecha && a.fecha.toMillis ? a.fecha.toMillis() : 0;
+                    const tb = b.fecha && b.fecha.toMillis ? b.fecha.toMillis() : 0;
+                    return tb - ta;
+                };
+                window.datosGlobales.sort(sortByFechaDesc);
+                window.datosPreSaberGlobales.sort(sortByFechaDesc);
+
+                aplicarFiltrosPreSaber();
+                aplicarFiltrosAcademicas();
+                cambiarSeccion('presaber');
+            }).catch(err => {
+                console.error('Error cargando resultados:', err);
+                document.getElementById('cargando').innerHTML = `<span style="color:#e74c3c;">Error al obtener datos: ${err.message}</span>`;
+            });
         }
 
-        function aplicarFiltros() {
+        /* =====================================================================
+           PANEL ESPECIALIZADO PRESABER 11 (ICFES)
+           ===================================================================== */
+        function normalizarPreSaber(d) {
+            const tri = typeof d.puntaje_icfes !== 'undefined' ? Number(d.puntaje_icfes) : Math.round((Number(d.puntaje) || 0) * 20);
+            const nota5 = Number(d.puntaje ?? (tri / 20)).toFixed(1);
+            const lvlNum = d.nivel_num || (tri >= 71 ? 4 : tri >= 56 ? 3 : tri >= 41 ? 2 : 1);
+            const lvlText = d.nivel_icfes || (lvlNum === 4 ? 'Nivel 4 (Avanzado)' : lvlNum === 3 ? 'Nivel 3 (Satisfactorio)' : lvlNum === 2 ? 'Nivel 2 (Mínimo)' : 'Nivel 1 (Insuficiente)');
+
+            const calcPct = (directo, objComp) => {
+                if (typeof directo === 'number') return directo;
+                if (objComp && objComp.total > 0) return Math.round((objComp.aciertos / objComp.total) * 100);
+                return null;
+            };
+            const comp = d.competencias || {};
+            const pctUso = calcPct(d.pct_uso, comp.uso);
+            const pctExp = calcPct(d.pct_explicacion, comp.explicacion);
+            const pctInd = calcPct(d.pct_indagacion, comp.indagacion);
+
+            let area = d.area_presaber || 'Química';
+            if (!d.area_presaber && d.tema) {
+                if (d.tema.toLowerCase().includes('física') || d.tema.toLowerCase().includes('fisica')) area = 'Física';
+                else if (d.tema.toLowerCase().includes('biología') || d.tema.toLowerCase().includes('biologia')) area = 'Biología';
+            }
+
+            const modNum = (d.tipo === 'presaber11_final' || Number(d.modulo_numero) === 0) ? 0 : (Number(d.modulo_numero) || 0);
+            let modLabel = modNum === 0 ? 'Evaluación Final (25 Preguntas)' : `Módulo ${String(modNum).padStart(2, '0')}`;
+            if (d.tema && d.tema.includes(':')) {
+                modLabel = modNum === 0 ? 'Evaluación Final (25 Preguntas)' : `Módulo ${String(modNum).padStart(2, '0')}: ${d.tema.split(':').slice(1).join(':').trim()}`;
+            }
+
+            let fechaStr = d.fecha_texto || 'Sin fecha';
+            if (d.fecha && d.fecha.toDate) {
+                const dt = d.fecha.toDate();
+                fechaStr = dt.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' + dt.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            return {
+                ...d,
+                _area: area,
+                _modNum: modNum,
+                _modLabel: modLabel,
+                _tri: tri,
+                _nota5: nota5,
+                _lvlNum: lvlNum,
+                _lvlText: lvlText,
+                _aciertos: d.aciertos != null ? `${d.aciertos} / ${d.total_preguntas || (modNum === 0 ? 25 : 10)}` : '—',
+                _pctUso: pctUso,
+                _pctExp: pctExp,
+                _pctInd: pctInd,
+                _fechaStr: fechaStr
+            };
+        }
+
+        function aplicarFiltrosPreSaber() {
+            const fArea = document.getElementById('ps-filter-area').value;
+            const fMod = document.getElementById('ps-filter-modulo').value;
+            const fNivel = document.getElementById('ps-filter-nivel').value;
+            const fNom = (document.getElementById('ps-filter-nombre')?.value || '').toLowerCase().trim();
+
+            window.datosPreSaberFiltrados = window.datosPreSaberGlobales.filter(d => {
+                if (fArea !== 'TODAS' && d._area !== fArea) return false;
+                if (fMod !== 'TODOS' && String(d._modNum) !== fMod) return false;
+                if (fNivel !== 'TODOS' && String(d._lvlNum) !== fNivel) return false;
+                if (fNom) {
+                    const hay = `${d.nombre || ''} ${d.usuario || ''}`.toLowerCase();
+                    if (!hay.includes(fNom)) return false;
+                }
+                return true;
+            });
+
+            renderPreSaberKPIs(window.datosPreSaberFiltrados);
+            renderPreSaberAcordeones(window.datosPreSaberFiltrados);
+        }
+
+        function renderPreSaberKPIs(arr) {
+            const box = document.getElementById('ps-kpis');
+            const total = arr.length;
+            const avg = (vals) => vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
+
+            const promTRI = total ? avg(arr.map(x => x._tri)) : 0;
+            const promUso = avg(arr.map(x => x._pctUso).filter(v => v !== null));
+            const promExp = avg(arr.map(x => x._pctExp).filter(v => v !== null));
+            const promInd = avg(arr.map(x => x._pctInd).filter(v => v !== null));
+
+            box.innerHTML = `
+                <div class="ps-kpi" style="border-left-color:#a855f7;"><div class="lbl">Exámenes Registrados</div><div class="val">${total}</div></div>
+                <div class="ps-kpi" style="border-left-color:#00f2fe;"><div class="lbl">Promedio TRI</div><div class="val" style="color:#00f2fe;">${total ? promTRI + '/100' : '—'}</div></div>
+                <div class="ps-kpi" style="border-left-color:#38bdf8;"><div class="lbl">Uso Comprensivo</div><div class="val" style="color:#38bdf8;">${total ? promUso + '%' : '—'}</div></div>
+                <div class="ps-kpi" style="border-left-color:#c084fc;"><div class="lbl">Explicación</div><div class="val" style="color:#c084fc;">${total ? promExp + '%' : '—'}</div></div>
+                <div class="ps-kpi" style="border-left-color:#2ecc71;"><div class="lbl">Indagación</div><div class="val" style="color:#2ecc71;">${total ? promInd + '%' : '—'}</div></div>
+            `;
+        }
+
+        function barraCompHtml(pct, color) {
+            if (pct === null || typeof pct === 'undefined') return '<span style="color:#64748b;">—</span>';
+            return `<div class="comp-mini">
+                <strong style="color:${color}; font-size:0.8rem;">${pct}%</strong>
+                <div class="comp-bar-bg"><div class="comp-bar-fill" style="width:${pct}%; background:${color};"></div></div>
+            </div>`;
+        }
+
+        function renderPreSaberAcordeones(arr) {
+            const cont = document.getElementById('contenedor-presaber');
+            if (!arr.length) {
+                cont.innerHTML = `<div class="sin-datos"><i class="fa-solid fa-graduation-cap" style="font-size:2rem; display:block; margin-bottom:10px; opacity:0.5;"></i>No hay resultados de PreSaber 11 para los filtros seleccionados.</div>`;
+                return;
+            }
+
+            // Agrupar por Área -> Módulo
+            const grupos = {};
+            arr.forEach(d => {
+                if (!grupos[d._area]) grupos[d._area] = {};
+                const modKey = `${String(d._modNum === 0 ? 99 : d._modNum).padStart(2, '0')}||${d._modLabel}`;
+                if (!grupos[d._area][modKey]) grupos[d._area][modKey] = [];
+                grupos[d._area][modKey].push(d);
+            });
+
+            let html = '';
+            Object.keys(grupos).sort().forEach(area => {
+                const areaColor = area === 'Química' ? '#a855f7' : (area === 'Física' ? '#38bdf8' : '#10b981');
+                html += `<div class="acordeon">
+                    <div class="acordeon-header activo" onclick="toggleAcordeon(this)" style="border-left:4px solid ${areaColor};">
+                        <span><i class="fa-solid fa-atom" style="color:${areaColor}; margin-right:8px;"></i> Área: ${area}</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                    <div class="acordeon-body abierto">`;
+
+                Object.keys(grupos[area]).sort().forEach(modKey => {
+                    const modLabel = modKey.split('||')[1];
+                    const lista = grupos[area][modKey];
+
+                    // Numerar intentos por estudiante en orden cronológico (Intento #1, #2, ...)
+                    const cronologico = [...lista].reverse();
+                    const contadorEst = {};
+                    cronologico.forEach(item => {
+                        const uKey = item.usuario || item.nombre || 'u';
+                        contadorEst[uKey] = (contadorEst[uKey] || 0) + 1;
+                        item._intentoNum = contadorEst[uKey];
+                    });
+
+                    const rows = lista.map(d => {
+                        const nClass = parseFloat(d._nota5) >= 4.0 ? 'nota-alta' : (parseFloat(d._nota5) >= 3.0 ? 'nota-media' : 'nota-baja');
+                        return `<tr>
+                            <td><strong>${d.nombre || d.usuario}</strong><div style="font-size:0.74rem; color:#94a3b8; font-family:'Fira Code',monospace;">${d.usuario || ''}</div></td>
+                            <td><span style="background:rgba(255,255,255,0.08); padding:2px 8px; border-radius:999px; font-size:0.76rem; font-weight:700;">#${d._intentoNum}</span></td>
+                            <td><span class="pill-tri lvl-${d._lvlNum}">${d._tri} / 100</span></td>
+                            <td><span class="pill-tri lvl-${d._lvlNum}" style="font-size:0.75rem;">${d._lvlText}</span></td>
+                            <td><span class="${nClass}">${d._nota5} / 5.0</span></td>
+                            <td style="font-weight:700; white-space:nowrap;">${d._aciertos}</td>
+                            <td>${barraCompHtml(d._pctUso, '#38bdf8')}</td>
+                            <td>${barraCompHtml(d._pctExp, '#c084fc')}</td>
+                            <td>${barraCompHtml(d._pctInd, '#2ecc71')}</td>
+                            <td style="font-size:0.78rem; color:#94a3b8; white-space:nowrap;">${d._fechaStr}</td>
+                        </tr>`;
+                    }).join('');
+
+                    html += `<div class="acordeon" style="margin-bottom:10px;">
+                        <div class="acordeon-header activo" onclick="toggleAcordeon(this)" style="background:rgba(0,242,254,0.08); padding:11px 16px; font-size:0.93rem;">
+                            <span><i class="fa-solid fa-layer-group" style="color:#00f2fe; margin-right:8px;"></i> ${modLabel} <span style="color:#94a3b8; font-weight:400; font-size:0.82rem;">(${lista.length} intento${lista.length === 1 ? '' : 's'})</span></span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </div>
+                        <div class="acordeon-body abierto" style="padding:0;">
+                            <div class="table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Estudiante</th>
+                                            <th>Intento</th>
+                                            <th>Puntaje TRI</th>
+                                            <th>Nivel Desempeño</th>
+                                            <th>Nota Equiv.</th>
+                                            <th>Aciertos</th>
+                                            <th>Uso Comp.</th>
+                                            <th>Explicación</th>
+                                            <th>Indagación</th>
+                                            <th>Fecha</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>${rows}</tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+
+                html += `</div></div>`;
+            });
+            cont.innerHTML = html;
+        }
+
+        function descargarExcelPreSaber() {
+            const arr = window.datosPreSaberFiltrados || [];
+            if (!arr.length) return alert('No hay resultados de PreSaber 11 para exportar.');
+            if (typeof XLSX === 'undefined') return alert('Cargando biblioteca Excel, intenta de nuevo en un segundo.');
+
+            const encabezados = [
+                'Documento / Usuario', 'Estudiante', 'Área', 'Módulo', 'Intento #',
+                'Puntaje TRI (0-100)', 'Nivel de Desempeño', 'Nota Equivalente (0-5.0)',
+                'Aciertos Totales', 'Uso Comprensivo (%)', 'Explicación de Fenómenos (%)',
+                'Indagación (%)', 'Fecha y Hora'
+            ];
+            const filas = [encabezados];
+            arr.forEach(d => {
+                filas.push([
+                    d.usuario || '', d.nombre || '', d._area, d._modLabel, d._intentoNum || 1,
+                    d._tri, d._lvlText, Number(d._nota5), d._aciertos,
+                    d._pctUso != null ? d._pctUso : '', d._pctExp != null ? d._pctExp : '',
+                    d._pctInd != null ? d._pctInd : '', d._fechaStr
+                ]);
+            });
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(filas);
+            ws['!cols'] = [
+                { wch: 18 }, { wch: 28 }, { wch: 12 }, { wch: 36 }, { wch: 10 },
+                { wch: 18 }, { wch: 24 }, { wch: 20 }, { wch: 16 }, { wch: 18 }, { wch: 24 }, { wch: 15 }, { wch: 22 }
+            ];
+            XLSX.utils.book_append_sheet(wb, ws, 'PreSaber11');
+            const hoy = new Date().toISOString().split('T')[0];
+            XLSX.writeFile(wb, `Resultados_PreSaber11_${hoy}.xlsx`);
+        }
+
+        /* =====================================================================
+           PANEL CALIFICACIONES ACADÉMICAS REGULARES
+           ===================================================================== */
+        function aplicarFiltrosAcademicas() {
             const fAsig = document.getElementById('filter-asig').value;
             const fGrado = document.getElementById('filter-grado').value;
             const fPeriodo = document.getElementById('filter-periodo').value;
-            const fNombre = document.getElementById('filter-nombre').value.toLowerCase();
+            const fNombre = (document.getElementById('filter-nombre')?.value || '').toLowerCase();
 
-            window.datosFiltrados = window.datosGlobales.filter(data => {
-                const temaCompleto = data.tema || "Tema Desconocido";
-                const nombreEst = (data.nombre || data.usuario || "Desconocido").toLowerCase();
+            window.datosAcademicosFiltrados = window.datosGlobales.filter(data => {
+                const temaCompleto = data.tema || 'Tema Desconocido';
+                const nombreEst = (data.nombre || data.usuario || 'Desconocido').toLowerCase();
                 const lower = temaCompleto.toLowerCase();
-                
-                // AISLAR AUTOEVALUACIÓN: Tiene su propia sección especializada
-                if (lower.includes('autoevaluación') || lower.includes('autoevaluacion')) {
-                    return false;
-                }
-                
-                let asignatura = "Otras Asignaturas";
-                if (data.tipo === 'presaber11_formal' || lower.includes('presaber 11')) {
-                    asignatura = "PreSaber 11";
-                } else if (lower.includes('fisica') || lower.includes('física') || lower.includes('dinámica') || lower.includes('cinemática') || lower.includes('vector') || lower.includes('newton') || lower.includes('caida') || lower.includes('hooke') || lower.includes('sonido') || lower.includes('acústica') || lower.includes('ondas')) {
-                    asignatura = "Física";
-                } else if (lower.includes('quimica') || lower.includes('química') || lower.includes('balanceo') || lower.includes('reactivo') || lower.includes('organica') || lower.includes('alcano') || lower.includes('ácido') || lower.includes('solucion') || lower.includes('gases') || lower.includes('masa')) {
-                    asignatura = "Química";
-                } else if (lower.includes('biologia') || lower.includes('biología') || lower.includes('mendel') || lower.includes('genética') || lower.includes('adn') || lower.includes('ecosistema')) {
-                    asignatura = "Biología";
-                }
 
-                let grado = "Otros Grados";
-                if (data.grado) grado = "Grado " + data.grado;
+                let asignatura = 'Otras Asignaturas';
+                if (lower.includes('fisica') || lower.includes('física') || lower.includes('dinámica') || lower.includes('cinemática') || lower.includes('vector') || lower.includes('newton') || lower.includes('caida') || lower.includes('hooke') || lower.includes('sonido') || lower.includes('acústica') || lower.includes('ondas')) asignatura = 'Física';
+                else if (lower.includes('quimica') || lower.includes('química') || lower.includes('balanceo') || lower.includes('reactivo') || lower.includes('organica') || lower.includes('alcano') || lower.includes('ácido') || lower.includes('solucion') || lower.includes('gases') || lower.includes('masa')) asignatura = 'Química';
+                else if (lower.includes('biologia') || lower.includes('biología') || lower.includes('mendel') || lower.includes('genética') || lower.includes('adn') || lower.includes('ecosistema')) asignatura = 'Biología';
+
+                let grado = 'Otros Grados';
+                if (data.grado) grado = 'Grado ' + data.grado;
                 else {
-                    const gradoMatch = temaCompleto.match(/\b(6|7|8|9|10|11)\b/);
-                    if (gradoMatch) grado = "Grado " + gradoMatch[1];
+                    const gm = temaCompleto.match(/\b(6|7|8|9|10|11)\b/);
+                    if (gm) grado = 'Grado ' + gm[1];
                 }
 
-                let perMatch = (data.periodo || "").toString();
+                let perMatch = (data.periodo || '').toString();
                 if (!perMatch) {
-                    const matchP = temaCompleto.match(/P([1-4])/i);
-                    if (matchP) perMatch = matchP[1];
+                    const mp = temaCompleto.match(/P([1-4])/i);
+                    if (mp) perMatch = mp[1];
                 }
 
                 if (fAsig !== 'TODAS' && asignatura !== fAsig) return false;
@@ -242,140 +667,78 @@
 
                 data._asignatura = asignatura;
                 data._grado = grado;
-                
-                if (asignatura === "PreSaber 11" && temaCompleto.includes(" - ")) {
-                    const partes = temaCompleto.split(" - ");
-                    data._temaGeneral = `PreSaber 11 • ${data.area_presaber || partes[1] || 'Ciencias'}`;
-                    data._subtema = partes.slice(2).join(" - ") || partes[1] || "Evaluación Formal";
-                } else if (temaCompleto.includes(" - ")) {
-                    const partes = temaCompleto.split(" - ");
-                    data._temaGeneral = partes[0].replace(/\b(6|7|8|9|10|11)\b/g, '').trim();
-                    data._subtema = partes[1].trim();
+                if (temaCompleto.includes(' - ')) {
+                    const p = temaCompleto.split(' - ');
+                    data._temaGeneral = p[0].replace(/\b(6|7|8|9|10|11)\b/g, '').trim();
+                    data._subtema = p[1].trim();
                 } else {
                     data._temaGeneral = temaCompleto;
-                    data._subtema = "Evaluación";
+                    data._subtema = 'Evaluación';
                 }
-
                 return true;
             });
 
-            renderizarAcordeones(window.datosFiltrados);
+            renderAcordeonesAcademicas(window.datosAcademicosFiltrados);
         }
 
-        function renderizarAcordeones(datosArray) {
-            const contenedor = document.getElementById('contenedor-resultados');
-            if (datosArray.length === 0) {
-                contenedor.innerHTML = "<div class='sin-datos'><i class='fa-solid fa-filter-circle-xmark'></i> No hay resultados para los filtros seleccionados.</div>";
+        function renderAcordeonesAcademicas(arr) {
+            const cont = document.getElementById('contenedor-resultados');
+            if (!arr.length) {
+                cont.innerHTML = `<div class="sin-datos">No hay calificaciones académicas para los filtros seleccionados.</div>`;
                 return;
             }
-
             const grupos = {};
-            datosArray.forEach(data => {
-                let asig = data._asignatura;
-                let gr = data._grado;
-                let tem = data._temaGeneral;
+            arr.forEach(d => {
+                if (!grupos[d._asignatura]) grupos[d._asignatura] = {};
+                if (!grupos[d._asignatura][d._grado]) grupos[d._asignatura][d._grado] = {};
+                if (!grupos[d._asignatura][d._grado][d._temaGeneral]) grupos[d._asignatura][d._grado][d._temaGeneral] = [];
 
-                if (!grupos[asig]) grupos[asig] = {};
-                if (!grupos[asig][gr]) grupos[asig][gr] = {};
-                if (!grupos[asig][gr][tem]) grupos[asig][gr][tem] = [];
+                let fechaStr = 'Desconocida';
+                if (d.fecha && d.fecha.toDate) fechaStr = d.fecha.toDate().toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                const nota = parseFloat(d.puntaje) || 0;
+                const nc = nota >= 4.0 ? 'nota-alta' : (nota >= 3.0 ? 'nota-media' : 'nota-baja');
 
-                let fechaStr = "Desconocida";
-                if (data.fecha) {
-                    const dateObj = data.fecha.toDate();
-                    fechaStr = dateObj.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute:'2-digit' });
-                }
-
-                let notaClass = "nota-baja";
-                const nota = parseFloat(data.puntaje);
-                if (nota >= 4.0) notaClass = "nota-alta";
-                else if (nota >= 3.0) notaClass = "nota-media";
-
-                const badgeTRI = (typeof data.puntaje_icfes !== 'undefined')
-                    ? ` <span style="font-size:0.76rem; padding:2px 7px; border-radius:4px; background:rgba(0,242,254,0.15); color:#00f2fe; border:1px solid rgba(0,242,254,0.35); margin-left:6px; white-space:nowrap;">TRI ${data.puntaje_icfes}/100</span>`
-                    : '';
-
-                grupos[asig][gr][tem].push(`
-                    <tr>
-                        <td>${data.nombre || data.usuario || "Desconocido"}</td>
-                        <td>${data._subtema}</td>
-                        <td><span class="${notaClass}">${nota.toFixed(1)} / 5.0</span>${badgeTRI}</td>
-                        <td>${fechaStr}</td>
-                    </tr>
-                `);
+                grupos[d._asignatura][d._grado][d._temaGeneral].push(`<tr>
+                    <td>${d.nombre || d.usuario || 'Desconocido'}</td>
+                    <td>${d._subtema}</td>
+                    <td><span class="${nc}">${nota.toFixed(1)} / 5.0</span></td>
+                    <td style="font-size:0.8rem; color:#94a3b8;">${fechaStr}</td>
+                </tr>`);
             });
 
-            let html = "";
+            let html = '';
             Object.keys(grupos).sort().forEach(asig => {
-                html += `<div class="acordeon" style="margin-bottom: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border-radius:8px; overflow:hidden;">
-                    <div class="acordeon-header activo" onclick="toggleAcordeon(this)" style="background: #2c3e50; color: white; border-radius:0;">
-                        <span><i class="fa-solid fa-book"></i> Asignatura: ${asig}</span><i class="fa-solid fa-chevron-down"></i>
-                    </div><div class="acordeon-body abierto" style="padding: 10px; background: #ecf0f1;">`;
-
-                Object.keys(grupos[asig]).sort((a,b) => {
-                    const numA = parseInt(a.replace('Grado ', '')) || 0;
-                    const numB = parseInt(b.replace('Grado ', '')) || 0;
-                    return numA - numB;
-                }).forEach(gr => {
-                    html += `<div class="acordeon" style="margin-bottom: 8px; border-radius:6px; overflow:hidden;">
-                        <div class="acordeon-header activo" onclick="toggleAcordeon(this)" style="background: #e67e22; color: white; border-radius:0; padding: 12px 15px;">
-                            <span><i class="fa-solid fa-graduation-cap"></i> ${gr}</span><i class="fa-solid fa-chevron-down"></i>
-                        </div><div class="acordeon-body abierto" style="padding: 10px; background: #fdfefe;">`;
-                    
+                html += `<div class="acordeon"><div class="acordeon-header activo" onclick="toggleAcordeon(this)"><span><i class="fa-solid fa-book"></i> ${asig}</span><i class="fa-solid fa-chevron-down"></i></div><div class="acordeon-body abierto">`;
+                Object.keys(grupos[asig]).sort().forEach(gr => {
+                    html += `<div class="acordeon"><div class="acordeon-header activo" onclick="toggleAcordeon(this)" style="background:rgba(230,126,34,0.22); padding:10px 15px;"><span><i class="fa-solid fa-graduation-cap"></i> ${gr}</span><i class="fa-solid fa-chevron-down"></i></div><div class="acordeon-body abierto">`;
                     Object.keys(grupos[asig][gr]).sort().forEach(tem => {
-                        html += `<div class="acordeon" style="margin-bottom: 5px; border-radius:6px; overflow:hidden;">
-                            <div class="acordeon-header activo" onclick="toggleAcordeon(this)" style="background: #3498db; color: white; border-radius:0; padding: 10px 15px; font-size: 0.95rem;">
-                                <span><i class="fa-solid fa-layer-group"></i> Tema: ${tem}</span><i class="fa-solid fa-chevron-down"></i>
-                            </div><div class="acordeon-body abierto" style="padding:0;">
-                                <table style="margin:0; border-radius:0; box-shadow:none;">
-                                    <thead><tr><th>Estudiante</th><th>Práctica/Evaluación</th><th>Calificación</th><th>Fecha</th></tr></thead>
-                                    <tbody>${grupos[asig][gr][tem].join('')}</tbody>
-                                </table>
-                            </div></div>`;
+                        html += `<div class="acordeon"><div class="acordeon-header activo" onclick="toggleAcordeon(this)" style="background:rgba(52,152,219,0.22); padding:9px 14px; font-size:0.9rem;"><span>${tem}</span><i class="fa-solid fa-chevron-down"></i></div><div class="acordeon-body abierto" style="padding:0;"><div class="table-wrap"><table><thead><tr><th>Estudiante</th><th>Práctica / Evaluación</th><th>Calificación</th><th>Fecha</th></tr></thead><tbody>${grupos[asig][gr][tem].join('')}</tbody></table></div></div></div>`;
                     });
                     html += `</div></div>`;
                 });
                 html += `</div></div>`;
             });
-
-            contenedor.innerHTML = html;
+            cont.innerHTML = html;
         }
 
-        function descargarExcel() {
-            const data = window.datosFiltrados || [];
-            if(data.length === 0) return alert("No hay datos para exportar. Ajuste los filtros.");
-            
-            let html = "<table border='1'><thead><tr><th>Asignatura</th><th>Grado</th><th>Tema</th><th>Subtema</th><th>Estudiante</th><th>Nota</th><th>Fecha</th></tr></thead><tbody>";
-            data.forEach(d => {
-                let fechaStr = "Desconocida";
-                if (d.fecha) {
-                    const dateObj = d.fecha.toDate();
-                    fechaStr = dateObj.toLocaleDateString('es-ES') + " " + dateObj.toLocaleTimeString('es-ES');
-                }
-                html += "<tr><td>" + d._asignatura + "</td><td>" + d._grado + "</td><td>" + d._temaGeneral + "</td><td>" + d._subtema + "</td><td>" + (d.nombre || d.usuario) + "</td><td>" + parseFloat(d.puntaje).toFixed(1) + "</td><td>" + fechaStr + "</td></tr>";
+        function descargarExcelAcademicas() {
+            const arr = window.datosAcademicosFiltrados || [];
+            if (!arr.length) return alert('No hay datos académicos para exportar.');
+            const filas = [['Asignatura', 'Grado', 'Tema', 'Subtema', 'Estudiante', 'Nota (5.0)', 'Fecha']];
+            arr.forEach(d => {
+                const f = d.fecha && d.fecha.toDate ? d.fecha.toDate().toLocaleString('es-CO') : '';
+                filas.push([d._asignatura, d._grado, d._temaGeneral, d._subtema, d.nombre || d.usuario, Number((parseFloat(d.puntaje) || 0).toFixed(1)), f]);
             });
-            html += "</tbody></table>";
-            
-            const uri = 'data:application/vnd.ms-excel;base64,';
-            const template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>{worksheet}</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body>{table}</body></html>';
-            const base64 = function(s) { return window.btoa(unescape(encodeURIComponent(s))) };
-            const format = function(s, c) { return s.replace(/{(\w+)}/g, function(m, p) { return c[p]; }) };
-            
-            const ctx = { worksheet: 'Calificaciones', table: html };
-            const link = document.createElement("a");
-            link.download = "calificaciones_filtro.xls";
-            link.href = uri + base64(format(template, ctx));
-            link.click();
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(filas);
+            XLSX.utils.book_append_sheet(wb, ws, 'Academicas');
+            XLSX.writeFile(wb, `Calificaciones_Academicas_${new Date().toISOString().split('T')[0]}.xlsx`);
         }
 
-        function toggleAcordeon(elemento) {            elemento.classList.toggle("activo");
-            const body = elemento.nextElementSibling;
-            if (body.classList.contains("abierto")) {
-                body.classList.remove("abierto");
-            } else {
-                body.classList.add("abierto");
-            }
+        function toggleAcordeon(el) {
+            el.classList.toggle('activo');
+            el.nextElementSibling.classList.toggle('abierto');
         }
     </script>
 </body>
 </html>
-

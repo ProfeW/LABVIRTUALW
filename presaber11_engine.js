@@ -19,6 +19,7 @@ window.PreSaber11Engine = (function () {
         faseActual: 'f1',
         esEvaluacionFinal: false,
         preguntasActivas: { f3: [], f4: [], final: [] },
+        sesionesExamen: { f3: null, f4: null, final: null },
         // Progreso por módulo: { [modNum]: { teoria, simulador, practica, evaluacion, puntaje_icfes, nota_5 } }
         progresoUsuario: {},
         mejorFinal: null // { puntaje_icfes, nota_5 }
@@ -249,13 +250,24 @@ window.PreSaber11Engine = (function () {
         }
     }
 
-    async function guardarEvaluacionFirestore(tituloTema, moduloNum, tipoEval, resultadoTRI) {
+    async function guardarEvaluacionFirestore(tituloTema, moduloNum, tipoEval, resultadoTRI, examenId) {
         const user = getUser();
         if (!user) return { ok: false, motivo: 'no_auth' };
         const db = getDB();
         if (!db) return { ok: false, motivo: 'no_db' };
 
+        const cUso = resultadoTRI.porCompetencia?.uso || { aciertos: 0, total: 0 };
+        const cExp = resultadoTRI.porCompetencia?.explicacion || { aciertos: 0, total: 0 };
+        const cInd = resultadoTRI.porCompetencia?.indagacion || { aciertos: 0, total: 0 };
+
+        const pctUso = cUso.total ? Math.round((cUso.aciertos / cUso.total) * 100) : 0;
+        const pctExp = cExp.total ? Math.round((cExp.aciertos / cExp.total) * 100) : 0;
+        const pctInd = cInd.total ? Math.round((cInd.aciertos / cInd.total) * 100) : 0;
+
+        const docId = examenId || `ps11_${user.usuario}_${state.areaKey}_m${moduloNum}_${Date.now()}`;
+
         const payload = {
+            examen_id: docId,
             usuario: user.usuario,
             nombre: user.nombre || user.usuario,
             grado: '11',
@@ -265,15 +277,21 @@ window.PreSaber11Engine = (function () {
             puntaje: resultadoTRI.nota5,
             puntaje_icfes: resultadoTRI.puntajeFinal,
             nivel_icfes: resultadoTRI.nivelDesempeno.etiqueta,
+            nivel_num: resultadoTRI.nivelDesempeno.num,
             aciertos: resultadoTRI.totalCorrectas,
             total_preguntas: resultadoTRI.totalPreguntas,
             competencias: resultadoTRI.porCompetencia,
+            pct_uso: pctUso,
+            pct_explicacion: pctExp,
+            pct_indagacion: pctInd,
             tipo: tipoEval,
+            fecha_texto: new Date().toLocaleDateString('es-CO') + ' ' + new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }),
             fecha: firebase.firestore.FieldValue.serverTimestamp()
         };
 
         try {
-            await db.collection('evaluaciones').add(payload);
+            // Escritura idempotente por examen_id: IMPOSIBLE duplicar el mismo envío
+            await db.collection('evaluaciones').doc(docId).set(payload);
             if (tipoEval === 'presaber11_formal' && moduloNum) {
                 const prevScore = state.progresoUsuario[moduloNum]?.puntaje_icfes ?? -1;
                 const best = Math.max(prevScore, resultadoTRI.puntajeFinal);
@@ -603,6 +621,7 @@ window.PreSaber11Engine = (function () {
 
         const seleccion = seleccionar10PorNivel(banco);
         state.preguntasActivas.f3 = seleccion;
+        state.sesionesExamen.f3 = { id: `ps11_f3_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, enviando: false, enviado: false };
 
         panel.innerHTML = `
             <div class="ps-action-bar">
@@ -646,6 +665,12 @@ window.PreSaber11Engine = (function () {
 
         const seleccion = seleccionar10PorNivel(banco);
         state.preguntasActivas.f4 = seleccion;
+        const u4 = getUser();
+        state.sesionesExamen.f4 = {
+            id: `ps11_${u4 ? u4.usuario : 'u'}_${state.areaKey}_m${mod.numero}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            enviando: false,
+            enviado: false
+        };
 
         panel.innerHTML = `
             <div class="ps-action-bar" style="background:rgba(46,204,113,0.08); border:1px solid rgba(46,204,113,0.3); border-radius:12px; padding:14px 18px;">
@@ -702,6 +727,12 @@ window.PreSaber11Engine = (function () {
 
         const seleccion25 = mezclarArray(granBanco).slice(0, 25);
         state.preguntasActivas.final = seleccion25;
+        const uFin = getUser();
+        state.sesionesExamen.final = {
+            id: `ps11_${uFin ? uFin.usuario : 'u'}_${state.areaKey}_FINAL_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            enviando: false,
+            enviado: false
+        };
         state.esEvaluacionFinal = true;
         state.moduloActual = null;
 
@@ -850,6 +881,12 @@ window.PreSaber11Engine = (function () {
         const preguntas = state.preguntasActivas[prefix] || [];
         if (!preguntas.length) return;
 
+        // BLINDAJE ANTI-ENVÍO DUPLICADO: solo se permite enviar cada examen una única vez
+        const sesion = state.sesionesExamen[prefix];
+        if (sesion && (sesion.enviando || sesion.enviado)) {
+            return;
+        }
+
         const respuestas = [];
         let sinResponder = 0;
         for (let i = 0; i < preguntas.length; i++) {
@@ -863,9 +900,14 @@ window.PreSaber11Engine = (function () {
             return;
         }
 
-        const res = calcularPuntajeTRI(preguntas, respuestas);
+        if (sesion) sesion.enviando = true;
         const btn = document.getElementById(`btn-calificar-${prefix}`);
-        if (btn) btn.disabled = true;
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Registrando resultado...';
+        }
+
+        const res = calcularPuntajeTRI(preguntas, respuestas);
 
         preguntas.forEach((q, idx) => {
             const elegida = respuestas[idx];
@@ -903,22 +945,33 @@ window.PreSaber11Engine = (function () {
         } else if (prefix === 'f4' && state.moduloActual) {
             const mod = state.moduloActual;
             const titulo = `PreSaber 11 - ${state.area} - Módulo ${String(mod.numero).padStart(2, '0')}: ${mod.titulo}`;
-            const saved = await guardarEvaluacionFirestore(titulo, mod.numero, 'presaber11_formal', res);
+            const saved = await guardarEvaluacionFirestore(titulo, mod.numero, 'presaber11_formal', res, sesion ? sesion.id : null);
             estadoGuardadoHtml = saved.ok
-                ? `<div style="margin-top:14px; padding:12px 16px; border-radius:10px; background:rgba(46,204,113,0.15); border:1px solid #2ecc71; color:#d1fae5; font-weight:600;">
-                    <i class="fa-solid fa-cloud-arrow-up"></i> ¡Evaluación Formal registrada en Calificaciones y progreso actualizado al 100%!
+                ? `<div style="margin-top:14px; padding:12px 16px; border-radius:10px; background:rgba(46,204,113,0.15); border:1px solid #2ecc71; color:#d1fae5; font-weight:600; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <span><i class="fa-solid fa-cloud-arrow-up"></i> ¡Evaluación Formal registrada una única vez en Calificaciones (ID: ${sesion ? sesion.id.slice(-6) : 'OK'})!</span>
+                    <button class="ps-btn-print" onclick="PreSaber11Engine.cambiarFase('f4')"><i class="fa-solid fa-shuffle"></i> Presentar Nuevo Examen Diferente</button>
                    </div>`
                 : `<div style="margin-top:14px; padding:12px 16px; border-radius:10px; background:rgba(245,158,11,0.15); border:1px solid #f59e0b; color:#fef3c7;">
                     <i class="fa-solid fa-triangle-exclamation"></i> Resultado calculado localmente. Revisa tu conexión para sincronizar.
                    </div>`;
         } else if (prefix === 'final') {
             const titulo = `PreSaber 11 - ${state.area} - Evaluación Final (${preguntas.length} Preguntas)`;
-            const saved = await guardarEvaluacionFirestore(titulo, 0, 'presaber11_final', res);
+            const saved = await guardarEvaluacionFirestore(titulo, 0, 'presaber11_final', res, sesion ? sesion.id : null);
             estadoGuardadoHtml = saved.ok
-                ? `<div style="margin-top:14px; padding:12px 16px; border-radius:10px; background:rgba(46,204,113,0.15); border:1px solid #2ecc71; color:#d1fae5; font-weight:600;">
-                    <i class="fa-solid fa-cloud-arrow-up"></i> ¡Evaluación Final de ${preguntas.length} preguntas registrada en tu historial de Calificaciones!
+                ? `<div style="margin-top:14px; padding:12px 16px; border-radius:10px; background:rgba(46,204,113,0.15); border:1px solid #2ecc71; color:#d1fae5; font-weight:600; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <span><i class="fa-solid fa-cloud-arrow-up"></i> ¡Evaluación Final (${preguntas.length} preguntas) registrada en Calificaciones!</span>
+                    <button class="ps-btn-print" onclick="PreSaber11Engine.abrirEvaluacionFinal()"><i class="fa-solid fa-shuffle"></i> Generar Nuevo Simulacro Diferente</button>
                    </div>`
                 : '';
+        }
+
+        if (sesion) {
+            sesion.enviando = false;
+            sesion.enviado = true;
+        }
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Examen Enviado (Envío Único)';
         }
 
         const compRows = Object.entries(res.porCompetencia).map(([k, v]) => {
