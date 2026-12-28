@@ -113,12 +113,26 @@
         'etino': 'Acetileno: gas de altísima temperatura de llama usado en sopletes de soldadura y corte de acero.',
         'propino': 'Gas combustible en soldadura especializada (gas MAPP) y síntesis orgánica.',
         '1-butino': 'Intermediario en síntesis farmacéutica y producción de elastómeros.',
-        '2-butino': 'Reactivo en química organometálica y síntesis de derivados aromáticos.'
+        '2-butino': 'Reactivo en química organometálica y síntesis de derivados aromáticos.',
+        'ciclopropano': 'Gas cíclico con alta tensión angular; históricamente usado como anestésico y en síntesis orgánica.',
+        'ciclobutano': 'Intermediario en síntesis de derivados farmacéuticos y materiales poliméricos.',
+        'ciclopentano': 'Agente espumante ecológico usado en aislantes térmicos de refrigeradores (reemplaza a los CFC).',
+        'ciclohexano': 'Solvente industrial clave y materia prima principal para fabricar nylon-6 y nylon-6,6.',
+        'metilciclohexano': 'Solvente para resinas, cauchos y componente de combustibles de aviación.',
+        'ciclohexeno': 'Intermediario industrial para producir ácido adípico, ciclohexanol y aditivos.',
+        '1,3-ciclohexadieno': 'Compuesto donador de hidrógeno y reactivo modelo en reacciones de Diels-Alder.',
+        'benceno': 'Aromático fundamental (C₆H₆): materia prima para plásticos (poliestireno), resinas, detergentes y fármacos.',
+        'metilbenceno': 'Tolueno: solvente industrial de pinturas, tintas, adhesivos y precursor en síntesis orgánica.'
     };
 
-    function obtenerUsoCompuesto(nombreIupac, totalC, tipoFam, numMult) {
+    function obtenerUsoCompuesto(nombreIupac, totalC, tipoFam, numMult, esCiclico) {
         const key = normalizarTexto(nombreIupac);
         if (USOS_ESPECIFICOS[key]) return USOS_ESPECIFICOS[key];
+        if (esCiclico) {
+            if (tipoFam === 'alqueno' || tipoFam === 'alquino') return 'Hidrocarburo cíclico insaturado usado como intermediario en síntesis orgánica, fragancias, terpenos y polímeros.';
+            if (totalC <= 6) return 'Cicloalcano ligero usado como solvente apolar, agente espumante o intermediario petroquímico.';
+            return 'Cicloalcano (nafteno) presente en fracciones de petróleo, combustibles de alto octanaje y solventes industriales.';
+        }
         if (tipoFam === 'alqueno') {
             if (numMult >= 2) return 'Polieno conjugado/aislado usado como intermediario en síntesis de elastómeros, resinas y aromas orgánicos.';
             if (totalC <= 4) return 'Gas alqueno reactivo usado como monómero en la industria de polímeros y plásticos.';
@@ -143,13 +157,14 @@
     function clonarMolecula(m) {
         return {
             n: m.n,
+            cyclic: Boolean(m.cyclic),
             bonds: Object.assign({}, m.bonds || {}),
             radicals: (m.radicals || []).map(r => ({ pos: r.pos, type: r.type }))
         };
     }
 
     function invertirMolecula(m) {
-        const inv = { n: m.n, bonds: {}, radicals: [] };
+        const inv = { n: m.n, cyclic: false, bonds: {}, radicals: [] };
         Object.entries(m.bonds || {}).forEach(([k, ord]) => {
             const p = Number(k);
             if (ord > 1) inv.bonds[m.n - p] = ord;
@@ -158,12 +173,33 @@
         return inv;
     }
 
+    function renumerarAnillo(m, start, dir) {
+        const n = m.n;
+        const mapV = (oldPos) => dir === 1
+            ? (((oldPos - start + n) % n) + 1)
+            : (((start - oldPos + n) % n) + 1);
+        const nuevo = { n, cyclic: true, bonds: {}, radicals: [] };
+        Object.entries(m.bonds || {}).forEach(([k, ord]) => {
+            if (ord <= 1) return;
+            const e = Number(k);
+            const u = mapV(e);
+            const v = mapV((e % n) + 1);
+            const isWrap = (u === 1 && v === n) || (u === n && v === 1);
+            const newE = isWrap ? n : Math.min(u, v);
+            nuevo.bonds[newE] = ord;
+        });
+        (m.radicals || []).forEach(r => {
+            nuevo.radicals.push({ pos: mapV(r.pos), type: r.type });
+        });
+        return nuevo;
+    }
+
     function validarTetravalencia(m) {
         const errores = [];
         const hPorC = [];
         for (let i = 1; i <= m.n; i++) {
-            const bIzq = i > 1 ? (m.bonds[i - 1] || 1) : 0;
-            const bDer = i < m.n ? (m.bonds[i] || 1) : 0;
+            const bIzq = m.cyclic ? (m.bonds[i === 1 ? m.n : i - 1] || 1) : (i > 1 ? (m.bonds[i - 1] || 1) : 0);
+            const bDer = m.cyclic ? (m.bonds[i] || 1) : (i < m.n ? (m.bonds[i] || 1) : 0);
             const nRad = (m.radicals || []).filter(r => r.pos === i).length;
             const usados = bIzq + bDer + nRad;
             if (usados > 4) errores.push(`C${i} tiene ${usados} enlaces (máximo 4)`);
@@ -180,43 +216,71 @@
         return a.length - b.length;
     }
 
-    function canonizarOrientacion(m) {
-        const rev = invertirMolecula(m);
-        const getMult = (x) => Object.entries(x.bonds).filter(([, v]) => v > 1).map(([k]) => Number(k)).sort((a, b) => a - b);
-        const getRads = (x) => (x.radicals || []).map(r => r.pos).sort((a, b) => a - b);
+    function compararOrientaciones(a, b) {
+        const getMult = (x) => Object.entries(x.bonds).filter(([, v]) => v > 1).map(([k]) => Number(k)).sort((u, v) => u - v);
+        const getDob = (x) => Object.entries(x.bonds).filter(([, v]) => v === 2).map(([k]) => Number(k)).sort((u, v) => u - v);
+        const getRads = (x) => (x.radicals || []).map(r => r.pos).sort((u, v) => u - v);
 
         // Prioridad 1: menores localizadores de enlaces múltiples
-        const c1 = compararListasLex(getMult(m), getMult(rev));
-        if (c1 !== 0) return c1 < 0 ? m : rev;
+        const c1 = compararListasLex(getMult(a), getMult(b));
+        if (c1 !== 0) return c1;
+
+        // Prioridad 1b: dobles antes que triples en empate
+        const c1b = compararListasLex(getDob(a), getDob(b));
+        if (c1b !== 0) return c1b;
 
         // Prioridad 2: menores localizadores de radicales
-        const c2 = compararListasLex(getRads(m), getRads(rev));
-        if (c2 !== 0) return c2 < 0 ? m : rev;
+        const c2 = compararListasLex(getRads(a), getRads(b));
+        if (c2 !== 0) return c2;
 
         // Prioridad 3: menor localizador para el primer radical alfabético
         for (const rType of ORDEN_ALFA_RAD) {
-            const pA = (m.radicals || []).filter(r => r.type === rType).map(r => r.pos).sort((a, b) => a - b);
-            const pB = (rev.radicals || []).filter(r => r.type === rType).map(r => r.pos).sort((a, b) => a - b);
+            const pA = (a.radicals || []).filter(r => r.type === rType).map(r => r.pos).sort((u, v) => u - v);
+            const pB = (b.radicals || []).filter(r => r.type === rType).map(r => r.pos).sort((u, v) => u - v);
             const c3 = compararListasLex(pA, pB);
-            if (c3 !== 0) return c3 < 0 ? m : rev;
+            if (c3 !== 0) return c3;
         }
-        return m;
+        return 0;
+    }
+
+    function canonizarOrientacion(m) {
+        if (!m.cyclic) {
+            const rev = invertirMolecula(m);
+            return compararOrientaciones(m, rev) <= 0 ? m : rev;
+        }
+        let mejor = null;
+        for (let s = 1; s <= m.n; s++) {
+            for (const dir of [1, -1]) {
+                const cand = renumerarAnillo(m, s, dir);
+                if (!mejor || compararOrientaciones(cand, mejor) < 0) {
+                    mejor = cand;
+                }
+            }
+        }
+        return mejor || m;
     }
 
     function generarNombreIUPAC(molOriginal) {
         const m = canonizarOrientacion(clonarMolecula(molOriginal));
-        const raiz = RAICES_15[m.n] || `${m.n}c`;
+        const esCiclico = Boolean(m.cyclic);
+        const raizBase = RAICES_15[m.n] || `${m.n}c`;
+        const raiz = esCiclico ? `ciclo${raizBase}` : raizBase;
 
         const dobles = Object.entries(m.bonds).filter(([, v]) => v === 2).map(([k]) => Number(k)).sort((a, b) => a - b);
         const triples = Object.entries(m.bonds).filter(([, v]) => v === 3).map(([k]) => Number(k)).sort((a, b) => a - b);
 
+        // Detectar benceno (anillo de 6 con dobles en 1,3,5)
+        const esBenceno = esCiclico && m.n === 6 && triples.length === 0 && dobles.length === 3 && dobles[0] === 1 && dobles[1] === 3 && dobles[2] === 5;
+
         // Radicales en orden alfabético estricto (butil, etil, metil, propil)
+        const totalRads = (m.radicals || []).length;
         const partesRad = [];
         ORDEN_ALFA_RAD.forEach(rType => {
             const poss = (m.radicals || []).filter(r => r.type === rType).map(r => r.pos).sort((a, b) => a - b);
             if (!poss.length) return;
             const mult = MULT_PREF[poss.length] || '';
-            const omitLoc = (m.n === 3 && rType === 'metil' && poss.length === 1 && poss[0] === 2 && !dobles.length && !triples.length);
+            const omitLoc = (!esCiclico && m.n === 3 && rType === 'metil' && poss.length === 1 && poss[0] === 2 && !dobles.length && !triples.length)
+                || (esCiclico && totalRads === 1 && poss[0] === 1 && (!dobles.length && !triples.length || esBenceno));
             partesRad.push(omitLoc ? `${rType}` : `${poss.join(',')}-${mult}${rType}`);
         });
 
@@ -225,7 +289,11 @@
         let tipoFam = 'alcano';
         let numMult = 0;
 
-        if (dobles.length && triples.length) {
+        if (esBenceno) {
+            tipoFam = 'alqueno';
+            numMult = 3;
+            cuerpo = 'benceno';
+        } else if (dobles.length && triples.length) {
             tipoFam = 'alqueno';
             numMult = dobles.length + triples.length;
             const sufD = dobles.length > 1 ? `${MULT_PREF[dobles.length]}en` : 'en';
@@ -236,7 +304,7 @@
             tipoFam = 'alqueno';
             numMult = dobles.length;
             if (dobles.length === 1) {
-                const necesitaLoc = m.n >= 4;
+                const necesitaLoc = !esCiclico && m.n >= 4;
                 cuerpo = necesitaLoc ? `${dobles[0]}-${raiz}eno` : `${raiz}eno`;
             } else {
                 const rBase = raiz.endsWith('a') ? raiz : `${raiz}a`;
@@ -246,7 +314,7 @@
             tipoFam = 'alquino';
             numMult = triples.length;
             if (triples.length === 1) {
-                const necesitaLoc = m.n >= 4;
+                const necesitaLoc = !esCiclico && m.n >= 4;
                 cuerpo = necesitaLoc ? `${triples[0]}-${raiz}ino` : `${raiz}ino`;
             } else {
                 const rBase = raiz.endsWith('a') ? raiz : `${raiz}a`;
@@ -275,7 +343,7 @@
 
         const formulaHtml = `C<sub>${totalC}</sub>H<sub>${totalH}</sub>`;
         const masaMolar = (totalC * 12.011 + totalH * 1.008).toFixed(1);
-        const teEst = Math.round(-162 + totalC * 34 - (m.radicals || []).length * 8 + (triples.length ? 7 : 0));
+        const teEst = Math.round(-162 + totalC * 34 - (m.radicals || []).length * 8 + (triples.length ? 7 : 0) + (esCiclico ? 18 : 0));
         const estadoFis = teEst < 25 ? 'Gas a 25 °C' : (totalC >= 15 ? 'Líquido viscoso / Sólido blando' : 'Líquido a 25 °C');
 
         // Fórmula semidesarrollada con subíndices HTML reales
@@ -285,34 +353,38 @@
             const ch = h === 0 ? 'C' : (h === 1 ? 'CH' : `CH<sub>${h}</sub>`);
             const radsAqui = (m.radicals || []).filter(r => r.pos === i);
             const radStr = radsAqui.map(r => `(<span style="color:${RADICALES_INFO[r.type].color};">${RADICALES_INFO[r.type].html}</span>)`).join('');
-            const bNext = i < m.n ? (m.bonds[i] || 1) : 0;
+            const bNext = i < m.n ? (m.bonds[i] || 1) : (esCiclico ? (m.bonds[m.n] || 1) : 0);
             const sym = bNext === 3 ? '≡' : (bNext === 2 ? '=' : (bNext === 1 ? '−' : ''));
-            segs.push(`${ch}${radStr}${sym}`);
+            segs.push(`${ch}${radStr}${i < m.n ? sym : ''}`);
         }
+        const semiHtml = esCiclico
+            ? `<span style="color:#f59e0b; font-weight:700;">Ciclo-</span>[ ${segs.join('')} ]`
+            : segs.join('');
 
         return {
             molCanon: m,
             nombre,
+            esCiclico,
             tipoFam,
             numMult,
             totalC,
             totalH,
             formulaHtml,
-            semidesarrolladaHtml: segs.join(''),
+            semidesarrolladaHtml: semiHtml,
             masaMolar,
             teEst,
             estadoFis,
-            uso: obtenerUsoCompuesto(nombre, totalC, tipoFam, numMult),
+            uso: obtenerUsoCompuesto(nombre, totalC, tipoFam, numMult, esCiclico),
             validacion: val
         };
     }
 
     // =========================================================================
-    // PARSER IUPAC (TEXTO MANUAL -> ESTRUCTURA MOLECULAR 1..15 CARBONOS)
+    // PARSER IUPAC (TEXTO MANUAL -> ESTRUCTURA MOLECULAR 1..15 CARBONOS + CÍCLICOS)
     // =========================================================================
     function parsearNombreIUPAC(textoEntrada) {
         let s = normalizarTexto(textoEntrada);
-        if (!s) return { ok: false, error: 'Escribe un nombre IUPAC (ej: 3-etil-2,4-dimetilhexano).' };
+        if (!s) return { ok: false, error: 'Escribe un nombre IUPAC (ej: 3-etil-2,4-dimetilhexano o 1-etil-3-metilciclohexano).' };
 
         // Alias comunes
         if (s === 'isooctano') s = '2,2,4-trimetilpentano';
@@ -322,33 +394,60 @@
         if (s === 'propileno') s = 'propeno';
         if (s === 'acetileno') s = 'etino';
         if (s === 'isopreno') s = '2-metil-1,3-butadieno';
+        if (s === 'tolueno') s = 'metilbenceno';
 
-        // 1. Buscar la raíz de la cadena principal (de más larga a más corta para evitar choques dec/undec/pentadec)
+        // Soporte directo para derivados de benceno (ej: benceno, metilbenceno, 1,2-dimetilbenceno)
+        if (s.endsWith('benceno')) {
+            const prefB = s.slice(0, -7).replace(/-+$/, '');
+            const bonds = { 1: 2, 3: 2, 5: 2 };
+            const radicals = [];
+            if (prefB) {
+                const reRad = /(?:^|-)([0-9,]+)?-?(di|tri|tetra|penta|hexa)?(metil|etil|propil|butil)(?=$|-|[0-9])/g;
+                let match;
+                while ((match = reRad.exec(prefB)) !== null) {
+                    const locs = match[1] ? match[1].split(',').map(Number) : [1];
+                    for (const p of locs) {
+                        if (p < 1 || p > 6) return { ok: false, error: `Radical ${match[3]} en C${p} fuera del anillo de benceno (1–6).` };
+                        radicals.push({ pos: p, type: match[3] });
+                    }
+                }
+                if (!radicals.length) return { ok: false, error: `No se pudo interpretar "${prefB}" antes de benceno.` };
+            }
+            const mol = { n: 6, cyclic: true, bonds, radicals };
+            const val = validarTetravalencia(mol);
+            if (!val.valido) return { ok: false, error: `Error de tetravalencia: ${val.errores.join('; ')}.` };
+            return { ok: true, mol, info: generarNombreIUPAC(mol) };
+        }
+
+        // 1. Buscar la raíz de la cadena principal (con o sin prefijo "ciclo")
         const raicesOrd = [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
-        let n = 0, rootIdx = -1, rootLen = 0, sufijo = '';
+        let n = 0, cyclic = false, rootIdx = -1, sufijo = '';
 
         for (const num of raicesOrd) {
             const r = RAICES_15[num];
-            const re = new RegExp(`(${r}a?)(?:(?:-?([0-9,]+)-?)?(di|tri|tetra)?(ano|eno|ino|en-?([0-9,]+)-?(di|tri)?ino))$`);
+            const re = new RegExp(`(ciclo)?(${r}a?)(?:(?:-?([0-9,]+)-?)?(di|tri|tetra)?(ano|eno|ino|en-?([0-9,]+)-?(di|tri)?ino))$`);
             const m = s.match(re);
             if (m) {
                 n = num;
+                cyclic = Boolean(m[1]);
                 rootIdx = m.index;
-                rootLen = m[0].length;
                 sufijo = m[0];
                 break;
             }
         }
 
         if (!n) {
-            return { ok: false, error: 'No se reconoció la cadena principal (usa raíces de metano a pentadecano, -eno o -ino).' };
+            return { ok: false, error: 'No se reconoció la cadena principal (usa raíces de metano a pentadecano o ciclopropano a ciclopentadecano, -eno o -ino).' };
+        }
+        if (cyclic && n < 3) {
+            return { ok: false, error: 'Un hidrocarburo cíclico necesita al menos 3 carbonos (ciclopropano).' };
         }
 
         const prefijoCompleto = s.slice(0, rootIdx).replace(/-+$/, '');
         const bonds = {};
         const radicals = [];
 
-        // 2. Extraer posiciones de enlaces múltiples en sufijo o justo al final del prefijo (ej: "1,3-butadieno" o "buta-1,3-dieno")
+        // 2. Extraer posiciones de enlaces múltiples en sufijo o justo al final del prefijo
         let locMultMatch = sufijo.match(/-([0-9,]+)-(di|tri|tetra)?(eno|ino)$/);
         let locPrevio = null;
         let prefijoSinLocFinal = prefijoCompleto;
@@ -362,33 +461,33 @@
         const esEno = /eno$/.test(sufijo);
         const esIno = /ino$/.test(sufijo) && !/en.*ino$/.test(sufijo);
         const esEnIno = /en-?[0-9,]+-?(di|tri)?ino$/.test(sufijo);
+        const maxBondPos = cyclic ? n : (n - 1);
 
         if (esEnIno) {
             const mMix = sufijo.match(/([0-9,]+)?-?(di|tri)?en-?([0-9,]+)-?(di|tri)?ino$/);
             const posD = (locPrevio || mMix[1] || '1').split(',').map(Number);
             const posT = (mMix[3] || '1').split(',').map(Number);
-            posD.forEach(p => { if (p >= 1 && p < n) bonds[p] = 2; });
-            posT.forEach(p => { if (p >= 1 && p < n) bonds[p] = 3; });
+            posD.forEach(p => { if (p >= 1 && p <= maxBondPos) bonds[p] = 2; });
+            posT.forEach(p => { if (p >= 1 && p <= maxBondPos) bonds[p] = 3; });
         } else if (esEno || esIno) {
             const ord = esEno ? 2 : 3;
             const locStr = locMultMatch ? locMultMatch[1] : (locPrevio || '1');
             const locs = locStr.split(',').map(Number).filter(x => !isNaN(x));
             for (const p of locs) {
-                if (p < 1 || p >= n) return { ok: false, error: `Posición de enlace ${p} fuera de rango para cadena de ${n} carbonos (válido: 1 a ${n - 1}).` };
+                if (p < 1 || p > maxBondPos) return { ok: false, error: `Posición de enlace ${p} fuera de rango para ${cyclic ? 'anillo' : 'cadena'} de ${n} carbonos (válido: 1 a ${maxBondPos}).` };
                 bonds[p] = ord;
             }
         }
 
         // 3. Parsear radicales (ej: "3-etil-2,4-dimetil")
         if (prefijoSinLocFinal) {
-            const reRad = /(?:^|-)([0-9,]+)?-?(di|tri|tetra|penta)?(metil|etil|propil|butil)(?=$|-|[0-9])/g;
-            let match, consumido = '';
+            const reRad = /(?:^|-)([0-9,]+)?-?(di|tri|tetra|penta|hexa)?(metil|etil|propil|butil)(?=$|-|[0-9])/g;
+            let match;
             while ((match = reRad.exec(prefijoSinLocFinal)) !== null) {
-                consumido += match[0];
-                const locs = match[1] ? match[1].split(',').map(Number) : [2];
+                const locs = match[1] ? match[1].split(',').map(Number) : [cyclic ? 1 : 2];
                 const rType = match[3];
                 for (const p of locs) {
-                    if (p < 1 || p > n) return { ok: false, error: `Radical ${rType} en C${p} está fuera de la cadena de ${n} carbonos.` };
+                    if (p < 1 || p > n) return { ok: false, error: `Radical ${rType} en C${p} está fuera de ${cyclic ? 'el anillo' : 'la cadena'} de ${n} carbonos.` };
                     radicals.push({ pos: p, type: rType });
                 }
             }
@@ -397,7 +496,7 @@
             }
         }
 
-        const mol = { n, bonds, radicals };
+        const mol = { n, cyclic, bonds, radicals };
         const val = validarTetravalencia(mol);
         if (!val.valido) {
             return { ok: false, error: `Error de tetravalencia: ${val.errores.join('; ')}.` };
@@ -420,6 +519,107 @@
         const estilo = opciones.estilo || 'semi'; // 'semi' | 'esqueletica'
         const mostrarNum = opciones.mostrarNum !== false;
         const val = validarTetravalencia(mol);
+
+        if (mol.cyclic) {
+            const n = mol.n;
+            const R = n === 3 ? 72 : (n === 4 ? 84 : (n <= 6 ? 98 : (n <= 9 ? 116 : (n <= 12 ? 132 : 148))));
+            const maxRadC = (mol.radicals || []).reduce((mx, r) => Math.max(mx, RADICALES_INFO[r.type].c), 0);
+            const pad = 75 + maxRadC * 36;
+            const size = Math.max(420, Math.round((R + pad) * 2));
+            const width = Math.max(680, size);
+            const height = Math.min(540, size);
+            const cx = width / 2;
+            const cy = height / 2;
+
+            const coords = [];
+            for (let i = 0; i < n; i++) {
+                const ang = -Math.PI / 2 + (2 * Math.PI * i) / n;
+                coords.push({ x: cx + R * Math.cos(ang), y: cy + R * Math.sin(ang), ang });
+            }
+
+            let lines = '';
+            let nodes = '';
+
+            // Enlaces del anillo (i -> (i+1)%n)
+            for (let i = 0; i < n; i++) {
+                const p1 = coords[i], p2 = coords[(i + 1) % n];
+                const ord = mol.bonds[i + 1] || 1;
+                const dx = p2.x - p1.x, dy = p2.y - p1.y;
+                const len = Math.hypot(dx, dy) || 1;
+                // Vector unitario hacia el centro del polígono
+                const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+                const toCx = cx - mx, toCy = cy - my;
+                const toLen = Math.hypot(toCx, toCy) || 1;
+                const inX = toCx / toLen, inY = toCy / toLen;
+
+                if (ord === 1) {
+                    lines += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round"/>`;
+                } else if (ord === 2) {
+                    const shrink = 0.14;
+                    const q1x = p1.x + dx * shrink + inX * 7.5, q1y = p1.y + dy * shrink + inY * 7.5;
+                    const q2x = p2.x - dx * shrink + inX * 7.5, q2y = p2.y - dy * shrink + inY * 7.5;
+                    lines += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#c084fc" stroke-width="3.2" stroke-linecap="round"/>`;
+                    lines += `<line x1="${q1x}" y1="${q1y}" x2="${q2x}" y2="${q2y}" stroke="#c084fc" stroke-width="3" stroke-linecap="round"/>`;
+                } else {
+                    const shrink = 0.14;
+                    lines += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#ff3b6b" stroke-width="2.6" stroke-linecap="round"/>`;
+                    lines += `<line x1="${p1.x + dx * shrink + inX * 7}" y1="${p1.y + dy * shrink + inY * 7}" x2="${p2.x - dx * shrink + inX * 7}" y2="${p2.y - dy * shrink + inY * 7}" stroke="#ff3b6b" stroke-width="2.5" stroke-linecap="round"/>`;
+                    lines += `<line x1="${p1.x - inX * 7}" y1="${p1.y - inY * 7}" x2="${p2.x - inX * 7}" y2="${p2.y - inY * 7}" stroke="#ff3b6b" stroke-width="2.5" stroke-linecap="round"/>`;
+                }
+            }
+
+            // Radicales radiales hacia afuera del anillo
+            for (let i = 0; i < n; i++) {
+                const rads = (mol.radicals || []).filter(r => r.pos === i + 1);
+                rads.forEach((r, ri) => {
+                    const info = RADICALES_INFO[r.type];
+                    const spread = rads.length > 1 ? (ri === 0 ? -0.34 : 0.34) : 0;
+                    const baseAng = coords[i].ang + spread;
+                    let px = coords[i].x, py = coords[i].y;
+
+                    info.svgParts.forEach((part, pi) => {
+                        const segLen = estilo === 'esqueletica' ? 32 : 40;
+                        const zig = pi === 0 ? 0 : (pi % 2 === 1 ? 0.32 : -0.32);
+                        const segAng = baseAng + zig;
+                        const nx = px + segLen * Math.cos(segAng);
+                        const ny = py + segLen * Math.sin(segAng);
+                        lines += `<line x1="${px}" y1="${py}" x2="${nx}" y2="${ny}" stroke="${info.color}" stroke-width="2.8" stroke-linecap="round"/>`;
+                        if (estilo === 'semi') {
+                            nodes += `<rect x="${nx - 17}" y="${ny - 12}" width="34" height="24" rx="7" fill="#0b0f19" stroke="${info.color}" stroke-width="1.8"/>`;
+                            nodes += svgSubText(nx, ny + 4, part[0], part[1], info.color, 10.5);
+                        }
+                        px = nx; py = ny;
+                    });
+                });
+            }
+
+            // Nodos del anillo
+            for (let i = 0; i < n; i++) {
+                const { x, y, ang } = coords[i];
+                const h = val.hPorC[i];
+                const bPrev = mol.bonds[i === 0 ? n : i] || 1;
+                const bNext = mol.bonds[i + 1] || 1;
+                const invalido = bPrev + bNext + (mol.radicals || []).filter(r => r.pos === i + 1).length > 4;
+
+                if (estilo === 'semi') {
+                    const baseTxt = h === 0 ? 'C' : 'CH';
+                    const rC = n >= 12 ? 17 : 19;
+                    nodes += `<circle cx="${x}" cy="${y}" r="${rC}" fill="#0b0f19" stroke="${invalido ? '#ff3b6b' : '#00f2fe'}" stroke-width="2.3"/>`;
+                    nodes += svgSubText(x, y + 4, baseTxt, h === 0 ? 0 : h, invalido ? '#ff3b6b' : '#ffffff', n >= 12 ? 10.5 : 11.5);
+                } else {
+                    nodes += `<circle cx="${x}" cy="${y}" r="4.5" fill="${invalido ? '#ff3b6b' : '#00f2fe'}"/>`;
+                }
+
+                if (mostrarNum) {
+                    const offsetIn = estilo === 'semi' ? (n <= 4 ? 26 : 30) : 16;
+                    const nxNum = x - offsetIn * Math.cos(ang);
+                    const nyNum = y - offsetIn * Math.sin(ang) + 4;
+                    nodes += `<text x="${nxNum}" y="${nyNum}" text-anchor="middle" fill="#f59e0b" font-size="10.5" font-weight="800">${i + 1}</text>`;
+                }
+            }
+
+            return `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" style="min-width:${width}px; height:${Math.min(390, height)}px; display:block; margin:auto;">${lines}${nodes}</svg>`;
+        }
 
         const n = mol.n;
         const stepX = n <= 8 ? 78 : (n <= 12 ? 68 : 62);
@@ -515,7 +715,7 @@
             const info = generarNombreIUPAC(mol);
             if (!vistos.has(info.nombre)) {
                 vistos.add(info.nombre);
-                lista.push({ mol: info.molCanon, nombre: info.nombre, tipo: info.tipoFam, hasRad: info.molCanon.radicals.length > 0 });
+                lista.push({ mol: info.molCanon, nombre: info.nombre, tipo: info.tipoFam, esCiclico: info.esCiclico, hasRad: info.molCanon.radicals.length > 0 });
             }
         }
         // 1. Alcanos lineales C1..C15 (15)
@@ -598,13 +798,58 @@
         ];
         alqTriples.forEach(x => add(x));
 
+        // 5. Hidrocarburos Cíclicos (Cicloalcanos, Cicloalquenos, Ciclodienos, Benceno y con radicales) (26+)
+        for (let n = 3; n <= 12; n++) add({ n, cyclic: true, bonds: {}, radicals: [] });
+        const ciclicosEsp = [
+            { n: 5, cyclic: true, bonds: {}, radicals: [{ pos: 1, type: 'metil' }] },
+            { n: 5, cyclic: true, bonds: {}, radicals: [{ pos: 1, type: 'etil' }, { pos: 3, type: 'metil' }] },
+            { n: 6, cyclic: true, bonds: {}, radicals: [{ pos: 1, type: 'metil' }] },
+            { n: 6, cyclic: true, bonds: {}, radicals: [{ pos: 1, type: 'metil' }, { pos: 2, type: 'metil' }] },
+            { n: 6, cyclic: true, bonds: {}, radicals: [{ pos: 1, type: 'etil' }, { pos: 3, type: 'metil' }] },
+            { n: 6, cyclic: true, bonds: {}, radicals: [{ pos: 1, type: 'etil' }, { pos: 2, type: 'metil' }, { pos: 4, type: 'metil' }] },
+            { n: 6, cyclic: true, bonds: { 1: 2 }, radicals: [] },
+            { n: 6, cyclic: true, bonds: { 1: 2 }, radicals: [{ pos: 3, type: 'metil' }] },
+            { n: 6, cyclic: true, bonds: { 1: 2, 3: 2 }, radicals: [] },
+            { n: 6, cyclic: true, bonds: { 1: 2, 3: 2, 5: 2 }, radicals: [] }, // benceno
+            { n: 6, cyclic: true, bonds: { 1: 2, 3: 2, 5: 2 }, radicals: [{ pos: 1, type: 'metil' }] }, // tolueno
+            { n: 6, cyclic: true, bonds: { 1: 2, 3: 2, 5: 2 }, radicals: [{ pos: 1, type: 'etil' }, { pos: 3, type: 'metil' }] },
+            { n: 7, cyclic: true, bonds: { 1: 2 }, radicals: [{ pos: 4, type: 'etil' }] },
+            { n: 8, cyclic: true, bonds: { 1: 2, 5: 2 }, radicals: [{ pos: 3, type: 'metil' }] },
+            { n: 8, cyclic: true, bonds: { 1: 3 }, radicals: [] },
+            { n: 10, cyclic: true, bonds: {}, radicals: [{ pos: 1, type: 'propil' }, { pos: 4, type: 'metil' }] }
+        ];
+        ciclicosEsp.forEach(x => add(x));
+
         return lista;
     })();
 
     function generarCompuestoInfinito(filtroFamilia) {
         const fam = filtroFamilia === 'libre'
-            ? ['alcano', 'alqueno', 'alquino', 'radicales'][Math.floor(Math.random() * 4)]
+            ? ['alcano', 'alqueno', 'alquino', 'radicales', 'ciclico'][Math.floor(Math.random() * 5)]
             : filtroFamilia;
+
+        if (fam === 'ciclico') {
+            const n = 3 + Math.floor(Math.random() * 8); // anillo de 3 a 10 C
+            const bonds = {};
+            const radicals = [];
+            const rTipo = Math.random();
+            if (n === 6 && rTipo < 0.16) {
+                bonds[1] = 2; bonds[3] = 2; bonds[5] = 2; // benceno
+            } else if (n >= 5 && rTipo < 0.55) {
+                bonds[1] = 2;
+                if (n >= 6 && Math.random() < 0.35) bonds[3] = 2;
+            } else if (n >= 8 && rTipo < 0.7) {
+                bonds[1] = 3;
+            }
+            const numRads = 1 + Math.floor(Math.random() * 2);
+            for (let r = 0; r < numRads; r++) {
+                const pos = 1 + Math.floor(Math.random() * n);
+                const rType = ['metil', 'etil', 'propil'][Math.floor(Math.random() * (n >= 6 ? 3 : 2))];
+                const prueba = clonarMolecula({ n, cyclic: true, bonds, radicals: [...radicals, { pos, type: rType }] });
+                if (validarTetravalencia(prueba).valido) radicals.push({ pos, type: rType });
+            }
+            return generarNombreIUPAC({ n, cyclic: true, bonds, radicals });
+        }
 
         const n = 4 + Math.floor(Math.random() * 10); // 4 a 13 carbonos (hasta 15 con radicales)
         const bonds = {};
@@ -667,6 +912,9 @@
                             <button class="ps-phase-btn" style="padding:4px 9px; font-size:0.74rem;" onclick="window.__c3Quick('3-etil-2,4-dimetilhexano')">3-etil-2,4-dimetilhexano</button>
                             <button class="ps-phase-btn" style="padding:4px 9px; font-size:0.74rem;" onclick="window.__c3Quick('4-etil-2-metil-1,3-hexadieno')">4-etil-2-metil-1,3-hexadieno</button>
                             <button class="ps-phase-btn" style="padding:4px 9px; font-size:0.74rem;" onclick="window.__c3Quick('4-metil-2-heptino')">4-metil-2-heptino</button>
+                            <button class="ps-phase-btn" style="padding:4px 9px; font-size:0.74rem;" onclick="window.__c3Quick('1-etil-3-metilciclohexano')">1-etil-3-metilciclohexano</button>
+                            <button class="ps-phase-btn" style="padding:4px 9px; font-size:0.74rem;" onclick="window.__c3Quick('1,3-ciclohexadieno')">1,3-ciclohexadieno</button>
+                            <button class="ps-phase-btn" style="padding:4px 9px; font-size:0.74rem;" onclick="window.__c3Quick('benceno')">benceno</button>
                             <button class="ps-phase-btn" style="padding:4px 9px; font-size:0.74rem;" onclick="window.__c3Quick('5-etil-3-metilpentadecano')">5-etil-3-metilpentadecano</button>
                         </div>
                         <div id="c3-parse-err" class="ps-feedback-box" style="margin-top:8px; padding:10px; font-size:0.84rem;"></div>
@@ -675,9 +923,13 @@
                     <div style="display:grid; grid-template-columns: 310px 1fr; gap:18px; align-items:start;">
                         <!-- Panel Constructor Manual -->
                         <div style="background:rgba(11,15,25,0.88); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:12px;">
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                                <button id="c3-topo-open" class="ps-mode-pill active" style="padding:6px 8px; font-size:0.76rem; justify-content:center;"><i class="fa-solid fa-wave-square"></i> Cadena Abierta</button>
+                                <button id="c3-topo-ring" class="ps-mode-pill" style="padding:6px 8px; font-size:0.76rem; justify-content:center;"><i class="fa-solid fa-draw-polygon"></i> Anillo Cíclico</button>
+                            </div>
                             <div>
                                 <div style="display:flex; justify-content:space-between; font-size:0.82rem;">
-                                    <span>Cadena Principal (1–15 C)</span>
+                                    <span id="c3-n-lbl">Cadena Principal (1–15 C)</span>
                                     <strong id="c3-n-v" style="color:#00f2fe;">6 C (Hex)</strong>
                                 </div>
                                 <input type="range" id="c3-n" min="1" max="15" step="1" value="6" style="width:100%; accent-color:#00f2fe;">
@@ -768,6 +1020,7 @@
                                 <option value="alcano">Solo Alcanos</option>
                                 <option value="alqueno">Solo Alquenos (incl. dienos)</option>
                                 <option value="alquino">Solo Alquinos (incl. diinos)</option>
+                                <option value="ciclico">Solo Cíclicos (Cicloalcanos / Cicloalquenos / Benceno)</option>
                                 <option value="radicales">Con Múltiples Radicales (Jerarquía Alfabética)</option>
                             </select>
                             <select id="c3r-src" style="padding:8px 12px; border-radius:8px; background:#0f172a; color:#fff; border:1px solid rgba(255,255,255,0.2); font-size:0.84rem;">
@@ -801,10 +1054,13 @@
             `;
 
             // --- ESTADO LABORATORIO LIBRE ---
-            let molLibre = { n: 6, bonds: {}, radicals: [{ pos: 3, type: 'etil' }, { pos: 2, type: 'metil' }] };
+            let molLibre = { n: 6, cyclic: false, bonds: {}, radicals: [{ pos: 3, type: 'etil' }, { pos: 2, type: 'metil' }] };
             let estiloLibre = 'semi';
 
             const rngN = document.getElementById('c3-n');
+            const lblN = document.getElementById('c3-n-lbl');
+            const btnOpen = document.getElementById('c3-topo-open');
+            const btnRing = document.getElementById('c3-topo-ring');
             const selBPos = document.getElementById('c3-bpos');
             const selBOrd = document.getElementById('c3-bord');
             const selRPos = document.getElementById('c3-rpos');
@@ -815,16 +1071,29 @@
 
             function poblarSelectsPosicion() {
                 const n = molLibre.n;
-                selBPos.innerHTML = n > 1
-                    ? Array.from({ length: n - 1 }, (_, i) => `<option value="${i + 1}">C${i + 1}–C${i + 2}</option>`).join('')
-                    : '<option value="1">—</option>';
+                if (molLibre.cyclic) {
+                    const opts = Array.from({ length: n }, (_, i) => {
+                        const next = (i + 1) % n + 1;
+                        return `<option value="${i + 1}">C${i + 1}–C${next}</option>`;
+                    });
+                    selBPos.innerHTML = opts.join('');
+                } else {
+                    selBPos.innerHTML = n > 1
+                        ? Array.from({ length: n - 1 }, (_, i) => `<option value="${i + 1}">C${i + 1}–C${i + 2}</option>`).join('')
+                        : '<option value="1">—</option>';
+                }
                 selRPos.innerHTML = Array.from({ length: n }, (_, i) => `<option value="${i + 1}">En C${i + 1}</option>`).join('');
             }
 
             function renderLibre() {
+                const esC = Boolean(molLibre.cyclic);
+                btnOpen.classList.toggle('active', !esC);
+                btnRing.classList.toggle('active', esC);
+                rngN.min = esC ? '3' : '1';
+                lblN.textContent = esC ? 'Anillo Cíclico (3–15 C)' : 'Cadena Principal (1–15 C)';
                 poblarSelectsPosicion();
                 rngN.value = molLibre.n;
-                document.getElementById('c3-n-v').textContent = `${molLibre.n} C (${RAICES_15[molLibre.n].toUpperCase()})`;
+                document.getElementById('c3-n-v').textContent = `${molLibre.n} C (${(esC ? 'CICLO' : '') + RAICES_15[molLibre.n].toUpperCase()})`;
 
                 const info = generarNombreIUPAC(molLibre);
                 document.getElementById('c3-iupac').textContent = info.nombre;
@@ -835,6 +1104,22 @@
                 document.getElementById('c3-cond').innerHTML = info.semidesarrolladaHtml;
                 document.getElementById('c3-svg-wrap').innerHTML = renderMoleculaSVG(info.molCanon, { estilo: estiloLibre, mostrarNum: chkNum.checked });
             }
+
+            btnOpen.onclick = () => {
+                molLibre.cyclic = false;
+                delete molLibre.bonds[molLibre.n];
+                errBox.className = 'ps-feedback-box';
+                renderLibre();
+            };
+            btnRing.onclick = () => {
+                molLibre.cyclic = true;
+                if (molLibre.n < 3) molLibre.n = 6;
+                if (!validarTetravalencia(molLibre).valido) {
+                    molLibre.bonds = {}; molLibre.radicals = [];
+                }
+                errBox.className = 'ps-feedback-box';
+                renderLibre();
+            };
 
             function dibujarDesdeTexto(txt) {
                 const res = parsearNombreIUPAC(txt);
@@ -856,7 +1141,8 @@
             rngN.oninput = () => {
                 const nuevoN = Number(rngN.value);
                 molLibre.n = nuevoN;
-                Object.keys(molLibre.bonds).forEach(k => { if (Number(k) >= nuevoN) delete molLibre.bonds[k]; });
+                const maxB = molLibre.cyclic ? nuevoN : (nuevoN - 1);
+                Object.keys(molLibre.bonds).forEach(k => { if (Number(k) > maxB) delete molLibre.bonds[k]; });
                 molLibre.radicals = molLibre.radicals.filter(r => r.pos <= nuevoN);
                 errBox.className = 'ps-feedback-box';
                 renderLibre();
@@ -928,8 +1214,9 @@
                 if (src === 'banco') {
                     let filtrados = BANCO_OFFLINE_120.filter(x => {
                         if (fam === 'libre') return true;
+                        if (fam === 'ciclico') return x.esCiclico;
                         if (fam === 'radicales') return x.hasRad;
-                        return x.tipo === fam;
+                        return !x.esCiclico && x.tipo === fam;
                     });
                     if (!filtrados.length) filtrados = BANCO_OFFLINE_120;
                     const eleg = filtrados[Math.floor(Math.random() * filtrados.length)];
