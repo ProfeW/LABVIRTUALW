@@ -239,29 +239,42 @@
             </div>
         `).join('');
 
-        const ytUrl = sub.video?.embedId
-            ? `https://www.youtube-nocookie.com/embed/${sub.video.embedId}?rel=0`
-            : '';
-        const ytDirect = sub.video?.embedId
-            ? `https://www.youtube.com/watch?v=${sub.video.embedId}`
-            : `https://www.youtube.com/results?search_query=${encodeURIComponent(sub.video?.busqueda || (sub.titulo + ' A Cierta Ciencia'))}`;
+        const listaVideos = Array.isArray(sub.videos) && sub.videos.length
+            ? sub.videos
+            : (sub.video ? [sub.video] : []);
 
-        const videoHtml = sub.video ? `
+        const videoHtml = listaVideos.length ? `
             <section class="bio-section-block bio-video-block">
-                <h3 class="bio-h3"><i class="fa-brands fa-youtube" style="color:#ff4d4d;"></i> Video de Apoyo: ${sub.video.titulo}</h3>
-                <p style="color:#cbd5e1; margin-bottom:14px;">Canal educativo verificado: <strong>${sub.video.canal || 'A Cierta Ciencia / EcologíaVerde'}</strong></p>
-                ${ytUrl ? `
-                    <div class="bio-video-frame">
-                        <iframe src="${ytUrl}" title="${sub.video.titulo}" frameborder="0"
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
-                    </div>
-                ` : ''}
-                <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                    <span style="font-size:0.9rem; color:#94a3b8;"><i class="fa-solid fa-circle-info"></i> ¿Prefieres verlo en pantalla completa de YouTube?</span>
-                    <a href="${ytDirect}" target="_blank" rel="noopener noreferrer" class="bio-btn-outline">
-                        <i class="fa-brands fa-youtube" style="color:#ff4d4d;"></i> Abrir video en YouTube
-                    </a>
+                <h3 class="bio-h3"><i class="fa-brands fa-youtube" style="color:#ff4d4d;"></i> ${listaVideos.length > 1 ? 'Videos Educativos de Apoyo' : 'Video de Apoyo'}</h3>
+                <div class="bio-videos-grid">
+                    ${listaVideos.map(v => {
+                        const embedUrl = v.embedId ? `https://www.youtube-nocookie.com/embed/${v.embedId}?rel=0` : '';
+                        const directUrl = v.embedId
+                            ? `https://www.youtube.com/watch?v=${v.embedId}`
+                            : `https://www.youtube.com/results?search_query=${encodeURIComponent(v.busqueda || v.titulo)}`;
+                        return `
+                            <div class="bio-video-card">
+                                <div class="bio-video-card-head">
+                                    <div>
+                                        <h4>${v.titulo}</h4>
+                                        <span class="bio-video-canal"><i class="fa-solid fa-circle-check"></i> ${v.canal || 'Canal Educativo'}</span>
+                                    </div>
+                                </div>
+                                ${embedUrl ? `
+                                    <div class="bio-video-frame">
+                                        <iframe src="${embedUrl}" title="${v.titulo}" frameborder="0"
+                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                                referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
+                                    </div>
+                                ` : ''}
+                                <div style="display:flex; justify-content:flex-end; margin-top:auto;">
+                                    <a href="${directUrl}" target="_blank" rel="noopener noreferrer" class="bio-btn-outline" style="padding:6px 12px; font-size:0.86rem;">
+                                        <i class="fa-brands fa-youtube" style="color:#ff4d4d;"></i> Abrir en YouTube
+                                    </a>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
                 </div>
             </section>
         ` : '';

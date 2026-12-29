@@ -129,6 +129,14 @@
         {
             id: 'p2_s2', codigo: '2.2', titulo: 'Genética humana y árboles genealógicos',
             resumen: 'Cromosomas autosómicos y sexuales (XX/XY), herencia ligada al cromosoma X (daltonismo, hemofilia) y lectura de pedigríes.',
+            imagenes: [
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/NHGRI_human_male_karyotype.png?width=900',
+                    titulo: 'Cariotipo Humano Normal (22 pares autosómicos + XY)',
+                    pie: 'Microfotografía real (NIH/NHGRI) de los 46 cromosomas humanos ordenados por tamaño y par sexual.',
+                    fondoClaro: true
+                }
+            ],
             teoriaHtml: `
                 <div class="bio-cards-grid">
                     <div class="bio-card" style="border-top-color:#38bdf8;">
@@ -359,6 +367,14 @@
         {
             id: 'p2_s4', codigo: '2.4', titulo: 'Mutaciones genéticas',
             resumen: 'Agentes mutagénicos, mutaciones puntuales (silenciosa, sentido erróneo, sin sentido, corrimiento de marco) y mutaciones somáticas vs. germinales.',
+            imagenes: [
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sickle_Cell_Anemia.svg?width=900',
+                    titulo: 'Efecto de una Mutación Puntual: Anemia Falciforme',
+                    pie: 'El cambio de un solo nucleótido en el gen de la hemoglobina deforma los glóbulos rojos en forma de hoz.',
+                    fondoClaro: true
+                }
+            ],
             teoriaHtml: `
                 <div class="bio-cards-grid">
                     <div class="bio-card" style="border-top-color:#ef4444;">

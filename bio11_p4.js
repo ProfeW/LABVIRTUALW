@@ -11,6 +11,14 @@
         {
             id: 'p4_s1', codigo: '4.1', titulo: 'Nutrición humana y biomoléculas',
             resumen: 'Carbohidratos, lípidos, proteínas, ácidos nucleicos, vitaminas y minerales, balance energético y lectura de etiquetas nutricionales.',
+            imagenes: [
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Auto-and_heterotrophs-es.svg?width=900',
+                    titulo: 'Flujo de Biomoléculas y Nutrición (en español)',
+                    pie: 'Cómo las biomoléculas producidas por organismos autótrofos sustentan la nutrición energética y estructural humana.',
+                    fondoClaro: true
+                }
+            ],
             teoriaHtml: `
                 <div class="bio-cards-grid">
                     <div class="bio-card" style="border-top-color:#f59e0b;">
@@ -150,7 +158,10 @@
                 { titulo: 'Prevención del dengue vs. diabetes tipo 2', html: '<p>El <strong>dengue</strong> es viral transmitido por vector: se previene eliminando criaderos de agua estancada donde se reproduce <em>Aedes aegypti</em>. La <strong>diabetes tipo 2</strong> no es contagiosa: se previene con actividad física regular y dieta baja en ultraprocesados.</p>' },
                 { titulo: '¿Por qué surge la tolerancia en las adicciones?', html: '<p>Al recibir picos artificiales repetidos de dopamina, las neuronas disminuyen sus receptores para protegerse; entonces la persona necesita dosis cada vez mayores solo para sentirse "normal".</p>' }
             ],
-            video: { titulo: 'Sistema Nervioso: Neuronas y Sinapsis', canal: 'Arriba la Ciencia', embedId: 'vH_5u_QcslU', busqueda: 'neuronas sinapsis sistema nervioso' },
+            videos: [
+                { titulo: 'Sistema Nervioso: Neuronas y Sinapsis', canal: 'Arriba la Ciencia', embedId: 'vH_5u_QcslU' },
+                { titulo: 'Mecanismo de la Adicción a las Drogas en el Cerebro', canal: 'Alila Medical Media en Español', embedId: 'YXzlQFMFgLw' }
+            ],
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',
@@ -261,7 +272,10 @@
                 { titulo: '¿Por qué la píldora o el implante NO previenen el VIH ni el VPH?', html: '<p>Los métodos hormonales evitan la ovulación mediante hormonas sintéticas, pero no crean ninguna barrera física frente a fluidos sexuales donde viajan virus y bacterias. La <strong>doble protección</strong> combina un método anticonceptivo eficaz + <strong>condón</strong>.</p>' },
                 { titulo: 'Vacuna contra el VPH (Virus del Papiloma Humano)', html: '<p>La vacunación temprana contra el VPH entrena al sistema inmune para prevenir las cepas virales causantes de la mayoría de casos de cáncer de cuello uterino.</p>' }
             ],
-            video: { titulo: 'Métodos Anticonceptivos: Clasificación, Tipos y Eficiencia', canal: 'A Cierta Ciencia', embedId: 'SdPU4AQA4jc', busqueda: 'A Cierta Ciencia metodos anticonceptivos ciclo menstrual' },
+            videos: [
+                { titulo: 'Así Funciona tu Ciclo Menstrual: Fases y Ovulación', canal: 'Embarazo & Bebés', embedId: 'H5Jq8pzNro8' },
+                { titulo: 'Métodos Anticonceptivos: Clasificación, Tipos y Eficiencia', canal: 'A Cierta Ciencia', embedId: 'SdPU4AQA4jc' }
+            ],
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',
@@ -370,7 +384,10 @@
                 { titulo: 'Ganadería extensiva y quema de combustibles fósiles', html: '<p>La tala de bosques amazónicos para potreros tiene doble impacto climático: elimina árboles que absorbían CO<sub>2</sub> y añade ganado rumiante que emite grandes cantidades de <strong>metano (CH<sub>4</sub>)</strong>, un gas invernadero muy potente.</p>' },
                 { titulo: 'Blanqueamiento y acidificación de corales', html: '<p>El calentamiento del mar expulsa las algas simbióticas de los corales (blanqueamiento) y el CO<sub>2</sub> disuelto reduce los iones carbonato necesarios para construir sus esqueletos calcáreos.</p>' }
             ],
-            video: { titulo: '¿Qué es el Efecto Invernadero? Bien Explicado', canal: 'EcologíaVerde', embedId: 'yhS8uyOBBSU', busqueda: 'EcologiaVerde efecto invernadero cambio climatico' },
+            videos: [
+                { titulo: '¿Qué es el Efecto Invernadero? Bien Explicado', canal: 'EcologíaVerde', embedId: 'yhS8uyOBBSU' },
+                { titulo: 'Causas de la Destrucción de la Capa de Ozono', canal: 'EcologíaVerde', embedId: 'h-vUYlWzJK0' }
+            ],
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',

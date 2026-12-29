@@ -26,21 +26,21 @@
             resumen: 'Postulados de la teoría celular, diferencias entre procariotas y eucariotas, célula animal vs. vegetal y función exacta de cada organelo.',
             imagenes: [
                 {
-                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Animal_cell_structure_es.svg?width=900',
-                    titulo: 'Célula Eucariota Animal (con organelos)',
-                    pie: 'Observa el núcleo, mitocondrias, aparato de Golgi, retículo rugoso y lisosomas. Sin pared celular ni cloroplastos.',
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Animal_cell_structure_en.svg?width=960',
+                    titulo: 'Célula Eucariota Animal (Esquema Científico)',
+                    pie: 'Observa el núcleo, mitocondrias, aparato de Golgi, retículo rugoso, ribosomas y lisosomas. Sin pared celular ni cloroplastos.',
                     fondoClaro: true
                 },
                 {
-                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Plant_cell_structure_svg-es.svg?width=900',
-                    titulo: 'Célula Eucariota Vegetal (con organelos)',
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Plant_cell_structure-en.svg?width=960',
+                    titulo: 'Célula Eucariota Vegetal (Esquema Científico)',
                     pie: 'Destacan la pared celular rígida de celulosa, la gran vacuola central y los cloroplastos verdes.',
                     fondoClaro: true
                 },
                 {
                     src: 'img_bio11_celula_vegetal.jpg',
-                    titulo: 'Modelo 3D de Célula Vegetal',
-                    pie: 'Corte tridimensional de alta definición mostrando la disposición espacial real de cloroplastos, vacuola y pared.',
+                    titulo: 'Modelo 3D Fotorrealista de Célula Vegetal',
+                    pie: 'Corte tridimensional mostrando la disposición espacial real de cloroplastos, gran vacuola, núcleo y pared celular.',
                     fondoClaro: false, cover: true
                 }
             ],
@@ -86,56 +86,68 @@
                 </div>
             `,
             graficoHtml: `
-                <p style="color:#cbd5e1; margin-bottom:10px;">Haz clic o pasa el cursor sobre cualquier organelo para explorar su función:</p>
-                <div id="bio-org-tooltip" class="bio-tooltip-bar"><i class="fa-solid fa-hand-pointer" style="color:#2ecc71;"></i> Selecciona un organelo en el diagrama interactivo.</div>
-                <div style="overflow-x:auto; background:#09130d; border-radius:14px; padding:12px; border:1px solid rgba(46,204,113,0.25);">
-                    <svg viewBox="0 0 760 310" style="width:100%; max-width:760px; display:block; margin:auto;">
-                        <!-- CÉLULA ANIMAL -->
-                        <text x="190" y="24" text-anchor="middle" fill="#38bdf8" font-size="15" font-weight="800">CÉLULA ANIMAL</text>
-                        <ellipse data-org="membrana" class="bio-svg-hit" cx="190" cy="168" rx="145" ry="118" fill="#132533" stroke="#38bdf8" stroke-width="4"/>
-                        <circle data-org="nucleo" class="bio-svg-hit" cx="170" cy="155" r="42" fill="#3b235c" stroke="#c084fc" stroke-width="3"/>
-                        <text x="170" y="159" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" pointer-events="none">Núcleo</text>
-                        <path data-org="rer" class="bio-svg-hit" d="M122,130 Q105,155 122,185" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
-                        <ellipse data-org="mitocondria" class="bio-svg-hit" cx="265" cy="128" rx="28" ry="14" fill="#9a3412" stroke="#fb923c" stroke-width="2.5"/>
-                        <text x="265" y="132" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700" pointer-events="none">Mitoc.</text>
-                        <rect data-org="golgi" class="bio-svg-hit" x="225" y="182" width="54" height="24" rx="8" fill="#854d0e" stroke="#facc15" stroke-width="2.5"/>
-                        <text x="252" y="198" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" pointer-events="none">Golgi</text>
-                        <circle data-org="lisosoma" class="bio-svg-hit" cx="110" cy="215" r="18" fill="#991b1b" stroke="#f87171" stroke-width="2.5"/>
-                        <text x="110" y="219" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" pointer-events="none">Liso.</text>
-                        <circle data-org="ribosoma" class="bio-svg-hit" cx="235" cy="95" r="7" fill="#2ecc71"/>
-                        <text x="235" y="83" text-anchor="middle" fill="#2ecc71" font-size="9.5" font-weight="700" pointer-events="none">Ribosomas</text>
-
-                        <!-- CÉLULA VEGETAL -->
-                        <text x="570" y="24" text-anchor="middle" fill="#2ecc71" font-size="15" font-weight="800">CÉLULA VEGETAL</text>
-                        <rect data-org="pared" class="bio-svg-hit" x="425" y="48" width="290" height="236" rx="22" fill="#0f291a" stroke="#2ecc71" stroke-width="8"/>
-                        <rect data-org="membrana" class="bio-svg-hit" x="437" y="60" width="266" height="212" rx="16" fill="#133320" stroke="#86efac" stroke-width="2"/>
-                        <rect data-org="vacuola" class="bio-svg-hit" x="515" y="85" width="145" height="125" rx="24" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2.5"/>
-                        <text x="587" y="152" text-anchor="middle" fill="#e0f2fe" font-size="12" font-weight="700" pointer-events="none">Gran Vacuola</text>
-                        <circle data-org="nucleo" class="bio-svg-hit" cx="476" cy="122" r="28" fill="#3b235c" stroke="#c084fc" stroke-width="2.5"/>
-                        <text x="476" y="126" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" pointer-events="none">Núcleo</text>
-                        <ellipse data-org="cloroplasto" class="bio-svg-hit" cx="480" cy="215" rx="30" ry="15" fill="#15803d" stroke="#4ade80" stroke-width="2.5"/>
-                        <text x="480" y="219" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" pointer-events="none">Cloropl.</text>
-                        <ellipse data-org="mitocondria" class="bio-svg-hit" cx="635" cy="238" rx="26" ry="13" fill="#9a3412" stroke="#fb923c" stroke-width="2.5"/>
-                        <text x="635" y="242" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" pointer-events="none">Mitoc.</text>
-                    </svg>
+                <p style="color:#cbd5e1; margin-bottom:12px;">Alterna entre la imagen real de la <strong>Célula Animal</strong> y la <strong>Célula Vegetal</strong> y haz clic en cualquier organelo para ver su función exacta:</p>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+                    <button class="bio-org-btn active" id="btn-ref-animal" style="width:auto;"><i class="fa-solid fa-paw" style="color:#38bdf8;"></i> Ver Célula Animal</button>
+                    <button class="bio-org-btn" id="btn-ref-vegetal" style="width:auto;"><i class="fa-solid fa-leaf" style="color:#2ecc71;"></i> Ver Célula Vegetal (3D)</button>
+                </div>
+                <div class="bio-org-explorer">
+                    <div style="background:#f8fafc; border-radius:14px; padding:12px; border:2px solid rgba(46,204,113,0.4); text-align:center;" id="bio-cell-ref-box">
+                        <img id="bio-cell-ref-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Animal_cell_structure_en.svg?width=960" alt="Célula de referencia" style="width:100%; max-height:330px; object-fit:contain; border-radius:10px;">
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        <div id="bio-org-tooltip" class="bio-tooltip-bar" style="margin:0;"><i class="fa-solid fa-hand-pointer" style="color:#2ecc71;"></i> <strong>${ORGANELOS_INFO.nucleo}</strong></div>
+                        <div class="bio-org-btn-grid">
+                            <button class="bio-org-btn active" data-org="nucleo">🧬 Núcleo</button>
+                            <button class="bio-org-btn" data-org="mitocondria">⚡ Mitocondria</button>
+                            <button class="bio-org-btn" data-org="cloroplasto">🌿 Cloroplasto</button>
+                            <button class="bio-org-btn" data-org="ribosoma">🔵 Ribosoma</button>
+                            <button class="bio-org-btn" data-org="rer">📦 Retículo Rugoso</button>
+                            <button class="bio-org-btn" data-org="golgi">🚚 Aparato de Golgi</button>
+                            <button class="bio-org-btn" data-org="lisosoma">🧹 Lisosoma</button>
+                            <button class="bio-org-btn" data-org="vacuola">💧 Gran Vacuola</button>
+                            <button class="bio-org-btn" data-org="pared">🧱 Pared Celular</button>
+                            <button class="bio-org-btn" data-org="membrana">🛡️ Membrana</button>
+                        </div>
+                    </div>
                 </div>
             `,
             onRender: function (root) {
                 const tip = root.querySelector('#bio-org-tooltip');
-                root.querySelectorAll('.bio-svg-hit').forEach(el => {
-                    const show = () => {
-                        const k = el.getAttribute('data-org');
+                const img = root.querySelector('#bio-cell-ref-img');
+                const box = root.querySelector('#bio-cell-ref-box');
+                const btnA = root.querySelector('#btn-ref-animal');
+                const btnV = root.querySelector('#btn-ref-vegetal');
+                if (btnA && btnV && img) {
+                    btnA.onclick = () => {
+                        btnA.classList.add('active'); btnV.classList.remove('active');
+                        img.src = 'https://commons.wikimedia.org/wiki/Special:FilePath/Animal_cell_structure_en.svg?width=960';
+                        box.style.background = '#f8fafc';
+                    };
+                    btnV.onclick = () => {
+                        btnV.classList.add('active'); btnA.classList.remove('active');
+                        img.src = 'img_bio11_celula_vegetal.jpg';
+                        box.style.background = '#07110b';
+                    };
+                }
+                const orgBtns = root.querySelectorAll('.bio-org-btn[data-org]');
+                orgBtns.forEach(btn => {
+                    btn.onclick = () => {
+                        orgBtns.forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        const k = btn.getAttribute('data-org');
                         if (tip && ORGANELOS_INFO[k]) tip.innerHTML = `<i class="fa-solid fa-circle-info" style="color:#2ecc71;"></i> <strong>${ORGANELOS_INFO[k]}</strong>`;
                     };
-                    el.addEventListener('mouseenter', show);
-                    el.addEventListener('click', show);
                 });
             },
             ejemplos: [
                 { titulo: 'Célula muscular vs. célula pancreática', html: '<p>Una <strong>célula muscular cardíaca</strong> contrae miles de veces al día, por lo que posee miles de <strong>mitocondrias</strong> para generar ATP constante. En cambio, una <strong>célula beta del páncreas</strong> fabrica y exporta la proteína insulina hacia la sangre, por lo que destaca por tener un <strong>Retículo Endoplasmático Rugoso y un Aparato de Golgi</strong> muy desarrollados.</p>' },
                 { titulo: 'Clasificación microscópica de una muestra desconocida', html: '<p>Si observamos al microscopio un organismo unicelular con <strong>pared celular, cloroplastos y núcleo definido</strong>, concluimos que es una <strong>eucariota autótrofa</strong> (como una microalga). Si no tiene núcleo ni organelos membranosos, pero sí ADN circular y ribosomas, es una <strong>procariota</strong> (bacteria).</p>' }
             ],
-            video: { titulo: 'Organelos celulares y sus funciones [Fácil y Rápido]', canal: 'A Cierta Ciencia', embedId: 'Oo57tMOx0pk', busqueda: 'A Cierta Ciencia organelos celulares y sus funciones' },
+            videos: [
+                { titulo: 'Organelos celulares y sus funciones [Fácil y Rápido]', canal: 'A Cierta Ciencia', embedId: 'Oo57tMOx0pk' },
+                { titulo: 'Células Procariotas y Eucariotas (Animal y Vegetal)', canal: 'A Cierta Ciencia', embedId: 'zWb9uStf6tI' }
+            ],
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',
@@ -191,8 +203,8 @@
             resumen: 'Membrana plasmática (mosaico fluido), transporte pasivo, ósmosis, medios hipotónico/isotónico/hipertónico, transporte activo y en masa.',
             imagenes: [
                 {
-                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cell_membrane_detailed_diagram_es.svg?width=900',
-                    titulo: 'Estructura de la Membrana Plasmática',
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cell_membrane_detailed_diagram_3_es.svg?width=960',
+                    titulo: 'Estructura de la Membrana Plasmática (en español)',
                     pie: 'Modelo de mosaico fluido: bicapa fosfolipídica con proteínas de canal, colesterol y glucoproteínas.',
                     fondoClaro: true
                 },
@@ -397,7 +409,10 @@
                 { titulo: 'Calambres y ácido láctico en ejercicio intenso', html: '<p>Al correr a máxima velocidad, el oxígeno que llega al músculo no basta para cubrir la demanda por respiración aerobia. Las células musculares activan la <strong>fermentación láctica</strong> (2 ATP rápidos) y acumulan <strong>ácido láctico</strong>, produciendo fatiga y ardor muscular.</p>' },
                 { titulo: 'Fermentación del pan y del café', html: '<p>En panadería, las levaduras (<em>Saccharomyces cerevisiae</em>) fermentan azúcares sin oxígeno produciendo <strong>CO<sub>2</sub></strong> (que hace crecer la masa) y etanol (que se evapora al hornear). En el beneficio del café, la fermentación degrada el mucílago desarrollando aromas.</p>' }
             ],
-            video: { titulo: 'Fotosíntesis — Fase Luminosa y Proceso Celular', canal: 'La Profe Joha', embedId: '1SPoX9bpGiY', busqueda: 'fotosintesis y respiracion celular' },
+            videos: [
+                { titulo: 'Fotosíntesis — Fase Luminosa y Proceso Celular', canal: 'La Profe Joha', embedId: '1SPoX9bpGiY' },
+                { titulo: 'Respiración Celular: Organismos Aerobios y Anaerobios', canal: 'A Cierta Ciencia', embedId: 'vhBYwrFb4IY' }
+            ],
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',
@@ -452,9 +467,15 @@
             resumen: 'Ciclo celular (G1, S, G2), división mitótica (2n → 2n) vs. meiótica (2n → n), entrecruzamiento, cáncer y no disyunción.',
             imagenes: [
                 {
-                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mitosis_schematic_diagram-es.svg?width=900',
-                    titulo: 'Fases de la División Mitótica',
-                    pie: 'Profase, metafase, anafase y telofase: reparto exacto de cromosomas para obtener 2 células hijas diploides idénticas.',
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mitosis-fluorescent.jpg?width=900',
+                    titulo: 'Microfotografía Real de Mitosis (Fluorescencia)',
+                    pie: 'Cromosomas azules separándose a lo largo del huso mitótico verde en una célula viva real.',
+                    fondoClaro: false, cover: true
+                },
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Meiosis_Overview_es.svg?width=960',
+                    titulo: 'Esquema Completo de la Meiosis (en español)',
+                    pie: 'Meiosis I y Meiosis II: reducción cromosómica de 2n a 4 células hijas haploides (n) genéticamente distintas.',
                     fondoClaro: true
                 }
             ],
@@ -523,7 +544,10 @@
                 { titulo: 'Regeneración de la piel tras una raspadura (Mitosis)', html: '<p>Las células epiteliales vecinas a la herida duplican su ADN en la fase S y entran en <strong>mitosis</strong> para producir copias exactas (2n = 46) que cierran el tejido sin alterar la información genética.</p>' },
                 { titulo: 'Por qué los gametos deben ser haploides (Meiosis)', html: '<p>Si los óvulos y espermatozoides fueran diploides (46 cromosomas), al fecundarse el cigoto tendría 92 cromosomas y se duplicaría en cada generación. La <strong>meiosis</strong> reduce a la mitad (n = 23) para que al unirse se restablezca 2n = 46.</p>' }
             ],
-            video: { titulo: 'División celular: Mitosis y sus Fases [Fácil y Rápido]', canal: 'A Cierta Ciencia', embedId: 'nmB7db5gPW8', busqueda: 'A Cierta Ciencia mitosis y meiosis diferencias' },
+            videos: [
+                { titulo: 'División celular: MITOSIS y sus Fases', canal: 'A Cierta Ciencia', embedId: 'nmB7db5gPW8' },
+                { titulo: 'División celular: MEIOSIS y sus Fases', canal: 'A Cierta Ciencia', embedId: 'eOxrPr7XH9k' }
+            ],
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',
@@ -575,6 +599,32 @@
         {
             id: 'p1_s5', codigo: '1.5', titulo: 'Homeostasis y sistemas del cuerpo humano',
             resumen: 'Equilibrio interno dinámico e integración funcional de los sistemas digestivo, respiratorio, circulatorio y excretor.',
+            imagenes: [
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Digestive_system_diagram_es.svg?width=900',
+                    titulo: 'Sistema Digestivo (en español)',
+                    pie: 'Degrada alimentos en glucosa, aminoácidos y ácidos grasos que pasan a la sangre en el intestino delgado.',
+                    fondoClaro: true
+                },
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Respiratory_system_complete_es.svg?width=900',
+                    titulo: 'Sistema Respiratorio (en español)',
+                    pie: 'Conduce el aire hasta los alvéolos pulmonares para captar O₂ y eliminar el CO₂ celular.',
+                    fondoClaro: true
+                },
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Circulatory_System_es.svg?width=900',
+                    titulo: 'Sistema Circulatorio (en español)',
+                    pie: 'El corazón impulsa la sangre por arterias y venas conectando todos los órganos y células.',
+                    fondoClaro: true
+                },
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sistemaurinario.png?width=900',
+                    titulo: 'Sistema Excretor / Urinario (en español)',
+                    pie: 'Los riñones filtran la sangre, eliminan desechos nitrogenados (urea) y regulan el equilibrio hídrico.',
+                    fondoClaro: true
+                }
+            ],
             teoriaHtml: `
                 <div class="bio-cards-grid">
                     <div class="bio-card" style="border-top-color:#2ecc71;">
@@ -626,7 +676,10 @@
                 { titulo: 'Respuesta integrada al correr una maratón', html: '<p>Los músculos demandan más ATP → aumenta la frecuencia respiratoria (ingresa más O<sub>2</sub> y elimina CO<sub>2</sub>), el corazón late más rápido (circulatorio entrega O<sub>2</sub> y glucosa) y los riñones reabsorben más agua (orina concentrada) para compensar el sudor que enfría el cuerpo.</p>' },
                 { titulo: 'Aclimatación a grandes altitudes (ej. Bogotá o Nevado del Huila)', html: '<p>A mayor altitud disminuye la presión parcial de O<sub>2</sub>. Como respuesta homeostática, el cuerpo incrementa la ventilación pulmonar y, tras varios días, produce más <strong>glóbulos rojos</strong> (eritropoyesis) para transportar más oxígeno en sangre.</p>' }
             ],
-            video: { titulo: '¿Qué es la Homeostasis? [Fácil y Rápido]', canal: 'A Cierta Ciencia', embedId: 'yKQGn1yqfr8', busqueda: 'A Cierta Ciencia homeostasis' },
+            videos: [
+                { titulo: '¿Qué es la Homeostasis? [Fácil y Rápido]', canal: 'A Cierta Ciencia', embedId: 'yKQGn1yqfr8' },
+                { titulo: 'Aparatos y Sistemas del Cuerpo Humano', canal: 'A Cierta Ciencia', embedId: '6Unfqpy_oJY' }
+            ],
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',
@@ -681,9 +734,21 @@
             resumen: 'Sinapsis y arco reflejo, hormonas y retroalimentación negativa (insulina/glucagón), inmunidad innata vs. adaptativa y vacunas.',
             imagenes: [
                 {
-                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Chemical_synapse_schema_cropped_es.jpg?width=900',
-                    titulo: 'Sinapsis Química Neuronal (NIH)',
-                    pie: 'Comunicación entre neuronas mediante vesículas sinápticas, liberación de neurotransmisores y receptores postsinápticos.',
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Nervous_system_diagram.png?width=900',
+                    titulo: 'Sistema Nervioso (Central y Periférico)',
+                    pie: 'Cerebro, médula espinal y red de nervios encargados de respuestas rápidas y arcos reflejos.',
+                    fondoClaro: true
+                },
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Illu_endocrine_system.png?width=900',
+                    titulo: 'Sistema Endocrino (Glándulas y Hormonas)',
+                    pie: 'Hipófisis, tiroides, páncreas (insulina/glucagón), suprarrenales y gónadas reguladas por retroalimentación negativa.',
+                    fondoClaro: true
+                },
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Blausen_0623_LymphaticSystem_Female.png?width=900',
+                    titulo: 'Sistema Inmune y Linfático',
+                    pie: 'Ganglios linfáticos, timo, bazo y médula ósea donde maduran y actúan los linfocitos B y T.',
                     fondoClaro: true
                 }
             ],
@@ -756,7 +821,11 @@
                 { titulo: 'Retirar la mano de una olla caliente vs. regular el azúcar tras almorzar', html: '<p>El contacto con el calor activa un <strong>arco reflejo nervioso</strong> (respuesta en milisegundos vía médula espinal). En cambio, al almorzar, la regulación de la glucosa mediante <strong>insulina</strong> es endocrina (viaja por sangre y actúa durante horas).</p>' },
                 { titulo: '¿Por qué un antibiótico NO cura una gripa común?', html: '<p>La gripa es causada por un <strong>virus</strong>, que carece de pared celular y ribosomas propios. Los antibióticos atacan estructuras bacterianas; tomarlos sin receta para virus no cura la gripa y selecciona <strong>bacterias resistentes</strong>.</p>' }
             ],
-            video: { titulo: '¿Qué es el Sistema Nervioso? [Fácil y Rápido]', canal: 'A Cierta Ciencia', embedId: 'FFqLD8S5wtw', busqueda: 'A Cierta Ciencia sistema nervioso endocrino inmune' },
+            videos: [
+                { titulo: 'Sistema Nervioso [Fácil y Rápido]', canal: 'A Cierta Ciencia', embedId: 'FFqLD8S5wtw' },
+                { titulo: 'Sistema Endocrino: Glándulas y Hormonas', canal: 'A Cierta Ciencia', embedId: '81f3xFT0ca8' },
+                { titulo: 'Cómo funciona DE VERDAD el Sistema Inmunitario', canal: 'En Pocas Palabras – Kurzgesagt', embedId: '8t84ETH_tk8' }
+            ],
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',

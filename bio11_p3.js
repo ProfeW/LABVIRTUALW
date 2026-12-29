@@ -214,6 +214,14 @@
         {
             id: 'p3_s3', codigo: '3.3', titulo: 'Diseño experimental y análisis de datos (ICFES)',
             resumen: 'Pregunta de investigación, hipótesis, variable independiente, dependiente y de control, grupo control y validez de conclusiones.',
+            imagenes: [
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Scientific_Method.png?width=900',
+                    titulo: 'Ciclo del Método Científico y Control Experimental',
+                    pie: 'Observación, pregunta, hipótesis verificable, experimentación controlada, análisis de datos y conclusión.',
+                    fondoClaro: true
+                }
+            ],
             teoriaHtml: `
                 <div class="bio-cards-grid">
                     <div class="bio-card" style="border-top-color:#38bdf8;">
