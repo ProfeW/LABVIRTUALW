@@ -11,6 +11,14 @@
         {
             id: 'p3_s1', codigo: '3.1', titulo: 'Alteraciones en los ecosistemas',
             resumen: 'Eutrofización, bioacumulación y biomagnificación de toxinas, fragmentación de hábitats y especies invasoras.',
+            imagenes: [
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Potomac_green_water.JPG?width=900',
+                    titulo: 'Fotografía Real de Eutrofización Acuática',
+                    pie: 'Floración masiva de algas verdes provocada por descarga excesiva de nutrientes (nitrógeno y fósforo) en un río.',
+                    fondoClaro: false, cover: true
+                }
+            ],
             teoriaHtml: `
                 <div class="bio-cards-grid">
                     <div class="bio-card" style="border-top-color:#2ecc71;">
@@ -306,6 +314,20 @@
         {
             id: 'p3_s4', codigo: '3.4', titulo: 'Origen de la vida y tiempo geológico',
             resumen: 'Refutación de la generación espontánea (Redi y Pasteur), síntesis abiótica (Oparin-Haldane y Miller-Urey), teoría endosimbiótica (Lynn Margulis) e hitos geológicos.',
+            imagenes: [
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Miller-Urey_experiment-es.svg?width=900',
+                    titulo: 'Experimento de Miller y Urey (1953)',
+                    pie: 'Montaje experimental que demostró la síntesis abiótica de aminoácidos simulando la atmósfera y descargas de la Tierra primitiva.',
+                    fondoClaro: true
+                },
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Endosymbiosis_evolution_diagram.svg?width=900',
+                    titulo: 'Teoría Endosimbiótica (Lynn Margulis)',
+                    pie: 'Origen evolutivo de mitocondrias y cloroplastos a partir de bacterias incorporadas por simbiosis en células eucariotas ancestrales.',
+                    fondoClaro: true
+                }
+            ],
             teoriaHtml: `
                 <div class="bio-cards-grid">
                     <div class="bio-card" style="border-top-color:#38bdf8;">
@@ -391,6 +413,20 @@
         {
             id: 'p3_s5', codigo: '3.5', titulo: 'Biomas y ecosistemas estratégicos de Colombia',
             resumen: 'Pisos térmicos, páramos (fábricas de agua), bosque húmedo tropical, bosque seco, manglares, arrecifes y endemismo.',
+            imagenes: [
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Espeletia_en_el_p%C3%A1ramo_de_Cumbal_01.jpg?width=900',
+                    titulo: 'Páramo Colombiano y Frailejones (Espeletia)',
+                    pie: 'Fotografía real en los Andes de Colombia: los frailejones captan agua de la neblina y regulan el caudal de nuestros ríos.',
+                    fondoClaro: false, cover: true
+                },
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Espeletia_congestiflora.jpg?width=900',
+                    titulo: 'Detalle de Hojas con Tricomas (Páramo de la Rusia)',
+                    pie: 'Adaptación morfológica de la roseta peluda que protege a la planta contra heladas nocturnas y radiación UV extrema.',
+                    fondoClaro: false, cover: true
+                }
+            ],
             teoriaHtml: `
                 <div class="bio-cards-grid">
                     <div class="bio-card" style="border-top-color:#2ecc71;">

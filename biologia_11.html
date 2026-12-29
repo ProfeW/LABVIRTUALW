@@ -160,6 +160,47 @@
         .bio-table th { background: rgba(46, 204, 113, 0.22); color: #86efac; text-align: left; padding: 11px 14px; font-weight: 700; }
         .bio-table td { padding: 10px 14px; border-top: 1px solid rgba(255,255,255,0.08); color: #f1f5f9; }
 
+        /* Galería de Imágenes Científicas Reales + Lightbox Zoom */
+        .bio-gallery {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 18px; margin-bottom: 24px;
+        }
+        .bio-fig {
+            background: rgba(6, 14, 10, 0.85); border: 1px solid rgba(46, 204, 113, 0.35);
+            border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+            transition: 0.25s; cursor: zoom-in;
+        }
+        .bio-fig:hover { transform: translateY(-3px); border-color: #2ecc71; box-shadow: 0 12px 30px rgba(46, 204, 113, 0.22); }
+        .bio-fig-imgwrap {
+            width: 100%; height: 270px; display: flex; align-items: center; justify-content: center;
+            overflow: hidden; position: relative; background: #07110b;
+        }
+        .bio-fig.light-bg .bio-fig-imgwrap { background: #f8fafc; padding: 10px; }
+        .bio-fig-imgwrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+        .bio-fig.cover-img .bio-fig-imgwrap img { object-fit: cover; }
+        .bio-fig-zoom {
+            position: absolute; top: 10px; right: 10px; background: rgba(11, 15, 25, 0.82);
+            color: #2ecc71; border: 1px solid rgba(46, 204, 113, 0.5); border-radius: 999px;
+            padding: 4px 10px; font-size: 0.78rem; font-weight: 700;
+        }
+        .bio-fig figcaption {
+            padding: 13px 16px; font-size: 0.94rem; color: #e2e8f0; line-height: 1.5;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        .bio-fig figcaption strong { color: #4ade80; }
+        .bio-lightbox {
+            position: fixed; inset: 0; z-index: 99990; background: rgba(4, 10, 8, 0.94);
+            backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center;
+            padding: 24px; flex-direction: column; gap: 14px;
+        }
+        .bio-lightbox.open { display: flex; }
+        .bio-lightbox img {
+            max-width: 94vw; max-height: 80vh; border-radius: 14px;
+            border: 2px solid #2ecc71; background: #fff; object-fit: contain;
+        }
+        .bio-lightbox.dark-lb img { background: #07110b; }
+        .bio-lightbox-cap { color: #f1f5f9; font-size: 1.02rem; text-align: center; max-width: 820px; }
+
         /* Tooltip SVG interactivo */
         .bio-tooltip-bar {
             background: rgba(46, 204, 113, 0.14); border: 1px solid rgba(46, 204, 113, 0.4);
@@ -324,12 +365,12 @@
             firebase.initializeApp(firebaseConfig);
         }
     </script>
-    <script src="auth.js?v=20261228bio11"></script>
-    <script src="bio11_engine.js?v=20261228bio11"></script>
-    <script src="bio11_p1.js?v=20261228bio11"></script>
-    <script src="bio11_p2.js?v=20261228bio11"></script>
-    <script src="bio11_p3.js?v=20261228bio11"></script>
-    <script src="bio11_p4.js?v=20261228bio11"></script>
+    <script src="auth.js?v=20261228bio11img"></script>
+    <script src="bio11_engine.js?v=20261228bio11img"></script>
+    <script src="bio11_p1.js?v=20261228bio11img"></script>
+    <script src="bio11_p2.js?v=20261228bio11img"></script>
+    <script src="bio11_p3.js?v=20261228bio11img"></script>
+    <script src="bio11_p4.js?v=20261228bio11img"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             Bio11Engine.init();

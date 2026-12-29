@@ -266,6 +266,24 @@
 
         const miniTestHtml = (sub.miniTest || []).map((q, idx) => renderPreguntaCard(q, idx, 'mini', false)).join('');
 
+        const galeriaHtml = (sub.imagenes && sub.imagenes.length) ? `
+            <section class="bio-section-block">
+                <h3 class="bio-h3"><i class="fa-solid fa-images" style="color:#2ecc71;"></i> Ilustraciones Científicas (Haz clic para ampliar)</h3>
+                <div class="bio-gallery">
+                    ${sub.imagenes.map((im) => `
+                        <figure class="bio-fig ${im.fondoClaro ? 'light-bg' : ''} ${im.cover ? 'cover-img' : ''}"
+                                onclick="Bio11Engine.abrirLightbox('${im.src.replace(/'/g, "\\'")}', '${(im.titulo + ': ' + im.pie).replace(/'/g, "\\'")}', ${im.fondoClaro ? 'true' : 'false'})">
+                            <div class="bio-fig-imgwrap">
+                                <img src="${im.src}" alt="${im.titulo}" loading="lazy">
+                                <span class="bio-fig-zoom"><i class="fa-solid fa-magnifying-glass-plus"></i> Ampliar</span>
+                            </div>
+                            <figcaption><strong>${im.titulo}:</strong> ${im.pie}</figcaption>
+                        </figure>
+                    `).join('')}
+                </div>
+            </section>
+        ` : '';
+
         main.innerHTML = `
             <div class="bio-content-header">
                 <div>
@@ -277,6 +295,8 @@
                     <i class="fa-solid fa-print"></i> Imprimir / PDF
                 </button>
             </div>
+
+            ${galeriaHtml}
 
             <section class="bio-section-block">
                 ${sub.teoriaHtml || ''}
@@ -606,6 +626,28 @@
         rep.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
+    function abrirLightbox(src, cap, fondoClaro) {
+        let lb = document.getElementById('bio-lightbox-modal');
+        if (!lb) {
+            lb = document.createElement('div');
+            lb.id = 'bio-lightbox-modal';
+            lb.className = 'bio-lightbox';
+            lb.onclick = () => lb.classList.remove('open');
+            lb.innerHTML = `
+                <button class="bio-btn-outline" style="position:fixed; top:18px; right:22px;" onclick="document.getElementById('bio-lightbox-modal').classList.remove('open')">
+                    <i class="fa-solid fa-xmark"></i> Cerrar
+                </button>
+                <img id="bio-lb-img" src="" alt="Vista ampliada" onclick="event.stopPropagation()">
+                <div class="bio-lightbox-cap" id="bio-lb-cap"></div>
+            `;
+            document.body.appendChild(lb);
+        }
+        lb.classList.toggle('dark-lb', !fondoClaro);
+        document.getElementById('bio-lb-img').src = src;
+        document.getElementById('bio-lb-cap').textContent = cap;
+        lb.classList.add('open');
+    }
+
     function init() {
         const pParam = new URLSearchParams(window.location.search).get('p');
         const inicial = ['1', '2', '3', '4'].includes(pParam) ? Number(pParam) : 1;
@@ -620,6 +662,7 @@
         validarMini,
         abrirEvaluacionPeriodo,
         calificarMacro,
+        abrirLightbox,
         init
     };
 })();

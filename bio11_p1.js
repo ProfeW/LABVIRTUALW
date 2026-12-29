@@ -24,6 +24,26 @@
         {
             id: 'p1_s1', codigo: '1.1', titulo: 'Teoría celular y organelos',
             resumen: 'Postulados de la teoría celular, diferencias entre procariotas y eucariotas, célula animal vs. vegetal y función exacta de cada organelo.',
+            imagenes: [
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Animal_cell_structure_es.svg?width=900',
+                    titulo: 'Célula Eucariota Animal (con organelos)',
+                    pie: 'Observa el núcleo, mitocondrias, aparato de Golgi, retículo rugoso y lisosomas. Sin pared celular ni cloroplastos.',
+                    fondoClaro: true
+                },
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Plant_cell_structure_svg-es.svg?width=900',
+                    titulo: 'Célula Eucariota Vegetal (con organelos)',
+                    pie: 'Destacan la pared celular rígida de celulosa, la gran vacuola central y los cloroplastos verdes.',
+                    fondoClaro: true
+                },
+                {
+                    src: 'img_bio11_celula_vegetal.jpg',
+                    titulo: 'Modelo 3D de Célula Vegetal',
+                    pie: 'Corte tridimensional de alta definición mostrando la disposición espacial real de cloroplastos, vacuola y pared.',
+                    fondoClaro: false, cover: true
+                }
+            ],
             teoriaHtml: `
                 <div class="bio-cards-grid">
                     <div class="bio-card" style="border-top-color:#2ecc71;">
@@ -169,6 +189,20 @@
         {
             id: 'p1_s2', codigo: '1.2', titulo: 'Transporte celular',
             resumen: 'Membrana plasmática (mosaico fluido), transporte pasivo, ósmosis, medios hipotónico/isotónico/hipertónico, transporte activo y en masa.',
+            imagenes: [
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cell_membrane_detailed_diagram_es.svg?width=900',
+                    titulo: 'Estructura de la Membrana Plasmática',
+                    pie: 'Modelo de mosaico fluido: bicapa fosfolipídica con proteínas de canal, colesterol y glucoproteínas.',
+                    fondoClaro: true
+                },
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Osmotic_pressure_on_blood_cells_diagram.svg?width=900',
+                    titulo: 'Ósmosis en Glóbulos Rojos',
+                    pie: 'Comparación real del volumen celular en soluciones hipertónica (crenación), isotónica (normal) e hipotónica (lisis).',
+                    fondoClaro: true
+                }
+            ],
             teoriaHtml: `
                 <div class="bio-cards-grid">
                     <div class="bio-card" style="border-top-color:#38bdf8;">
@@ -284,6 +318,14 @@
         {
             id: 'p1_s3', codigo: '1.3', titulo: 'Fotosíntesis y respiración celular',
             resumen: 'Fase lumínica y Ciclo de Calvin en cloroplastos, respiración aerobia vs. anaerobia (fermentación) y factores limitantes.',
+            imagenes: [
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Simple_photosynthesis_overview-es.svg?width=900',
+                    titulo: 'Proceso Global de la Fotosíntesis',
+                    pie: 'Entrada de energía solar, agua (H₂O) y dióxido de carbono (CO₂) para sintetizar carbohidratos y liberar oxígeno (O₂).',
+                    fondoClaro: true
+                }
+            ],
             teoriaHtml: `
                 <div class="bio-cards-grid">
                     <div class="bio-card" style="border-top-color:#2ecc71;">
@@ -408,6 +450,14 @@
         {
             id: 'p1_s4', codigo: '1.4', titulo: 'Mitosis y meiosis',
             resumen: 'Ciclo celular (G1, S, G2), división mitótica (2n → 2n) vs. meiótica (2n → n), entrecruzamiento, cáncer y no disyunción.',
+            imagenes: [
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mitosis_schematic_diagram-es.svg?width=900',
+                    titulo: 'Fases de la División Mitótica',
+                    pie: 'Profase, metafase, anafase y telofase: reparto exacto de cromosomas para obtener 2 células hijas diploides idénticas.',
+                    fondoClaro: true
+                }
+            ],
             teoriaHtml: `
                 <div class="bio-cards-grid">
                     <div class="bio-card" style="border-top-color:#38bdf8;">
@@ -629,6 +679,14 @@
         {
             id: 'p1_s6', codigo: '1.6', titulo: 'Sistemas nervioso, endocrino e inmune',
             resumen: 'Sinapsis y arco reflejo, hormonas y retroalimentación negativa (insulina/glucagón), inmunidad innata vs. adaptativa y vacunas.',
+            imagenes: [
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Chemical_synapse_schema_cropped_es.jpg?width=900',
+                    titulo: 'Sinapsis Química Neuronal (NIH)',
+                    pie: 'Comunicación entre neuronas mediante vesículas sinápticas, liberación de neurotransmisores y receptores postsinápticos.',
+                    fondoClaro: true
+                }
+            ],
             teoriaHtml: `
                 <div class="bio-cards-grid">
                     <div class="bio-card" style="border-top-color:#38bdf8;">

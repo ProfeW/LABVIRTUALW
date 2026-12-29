@@ -105,6 +105,14 @@
         {
             id: 'p4_s2', codigo: '4.2', titulo: 'Prevención de enfermedades y sustancias psicoactivas',
             resumen: 'Enfermedades infecciosas vs. crónicas no transmisibles, efecto de drogas/alcohol en la sinapsis (dopamina) y hábitos protectores.',
+            imagenes: [
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Chemical_synapse_schema_cropped_es.jpg?width=900',
+                    titulo: 'Sinapsis Neuronal: Sitio de Acción de Sustancias Psicoactivas',
+                    pie: 'Las drogas y el alcohol alteran la liberación y recaptación de neurotransmisores como la dopamina en este espacio sináptico.',
+                    fondoClaro: true
+                }
+            ],
             teoriaHtml: `
                 <div class="bio-cards-grid">
                     <div class="bio-card" style="border-top-color:#38bdf8;">
@@ -194,6 +202,14 @@
         {
             id: 'p4_s3', codigo: '4.3', titulo: 'Reproducción humana, anticoncepción e ITS',
             resumen: 'Ciclo menstrual (FSH, LH, estrógenos, progesterona, ovulación), métodos anticonceptivos y prevención de ITS (VIH, VPH, sífilis).',
+            imagenes: [
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/MenstrualCycle2_es.svg?width=900',
+                    titulo: 'Ciclo Menstrual Completo (Hormonas, Ovario y Endometrio)',
+                    pie: 'Sincronización entre temperatura basal, hormonas hipofisarias (FSH/LH), ovulación en el día 14 y grosor del endometrio.',
+                    fondoClaro: true
+                }
+            ],
             teoriaHtml: `
                 <div class="bio-cards-grid">
                     <div class="bio-card" style="border-top-color:#f472b6;">
@@ -297,6 +313,14 @@
         {
             id: 'p4_s4', codigo: '4.4', titulo: 'Grandes cambios e impactos ambientales',
             resumen: 'Efecto invernadero natural vs. calentamiento global (CO₂, CH₄), adelgazamiento de la capa de ozono (CFCs), lluvia ácida y acidificación oceánica.',
+            imagenes: [
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Greenhouse_Effect.svg?width=900',
+                    titulo: 'Balance Energético y Efecto Invernadero',
+                    pie: 'Cómo la radiación solar entra a la atmósfera y los gases invernadero (CO₂, CH₄, H₂O) retienen parte del calor infrarrojo.',
+                    fondoClaro: true
+                }
+            ],
             teoriaHtml: `
                 <div class="bio-cards-grid">
                     <div class="bio-card" style="border-top-color:#f59e0b;">

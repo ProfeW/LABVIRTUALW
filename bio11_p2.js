@@ -11,6 +11,14 @@
         {
             id: 'p2_s1', codigo: '2.1', titulo: 'Leyes de Mendel y herencia no mendeliana',
             resumen: 'Gen, alelo, genotipo vs. fenotipo, 1ª, 2ª y 3ª Ley de Mendel con cuadros de Punnett, dominancia incompleta y codominancia (grupos sanguíneos).',
+            imagenes: [
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mendel_seven_characters.svg?width=900',
+                    titulo: 'Los 7 Caracteres Estudiados por Gregor Mendel',
+                    pie: 'Rasgos dominantes y recesivos en Pisum sativum (forma y color de semilla, flor, vaina y altura del tallo).',
+                    fondoClaro: true
+                }
+            ],
             teoriaHtml: `
                 <div class="bio-cards-grid">
                     <div class="bio-card" style="border-top-color:#2ecc71;">
@@ -226,6 +234,20 @@
         {
             id: 'p2_s3', codigo: '2.3', titulo: 'Ácidos nucleicos, síntesis de proteínas y código genético',
             resumen: 'ADN vs. ARN, dogma central (replicación, transcripción, traducción) y lectura de la tabla de codones.',
+            imagenes: [
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/DNA_chemical_structure_es.svg?width=900',
+                    titulo: 'Estructura Química del ADN (A–T y C–G)',
+                    pie: 'Emparejamiento complementario de bases nitrogenadas mediante puentes de hidrógeno y esqueleto azúcar-fosfato.',
+                    fondoClaro: true
+                },
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/DNA_transcription.svg?width=900',
+                    titulo: 'Transcripción: ADN → ARN Mensajero',
+                    pie: 'La ARN polimerasa lee la hebra molde de ADN en el núcleo para sintetizar el ARNm complementario.',
+                    fondoClaro: true
+                }
+            ],
             teoriaHtml: `
                 <div class="bio-cards-grid">
                     <div class="bio-card" style="border-top-color:#38bdf8;">
@@ -428,6 +450,14 @@
         {
             id: 'p2_s5', codigo: '2.5', titulo: 'Teorías evolutivas, especiación y sistemática',
             resumen: 'Lamarck vs. Darwin-Wallace (selección natural), especiación alopátrica, evidencias evolutivas y lectura de cladogramas.',
+            imagenes: [
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Es-Darwin%27s_finches.jpeg?width=900',
+                    titulo: 'Radiación Adaptativa: Los Pinzones de Darwin',
+                    pie: 'Diversificación de la forma del pico a partir de un ancestro común según el alimento disponible en cada isla Galápagos.',
+                    fondoClaro: true
+                }
+            ],
             teoriaHtml: `
                 <div class="bio-cards-grid">
                     <div class="bio-card" style="border-top-color:#ef4444;">
@@ -522,6 +552,20 @@
         {
             id: 'p2_s6', codigo: '2.6', titulo: 'Flujo de energía, ciclos biogeoquímicos y sucesión ecológica',
             resumen: 'Redes tróficas, regla del 10 %, ciclos del carbono y nitrógeno, y sucesión ecológica primaria vs. secundaria.',
+            imagenes: [
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Carbon_cycle.jpg?width=900',
+                    titulo: 'Ciclo Biogeoquímico del Carbono',
+                    pie: 'Intercambio de CO₂ entre atmósfera, fotosíntesis vegetal, respiración, océanos y combustibles fósiles.',
+                    fondoClaro: true
+                },
+                {
+                    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cicle_del_nitrogen_es.svg?width=900',
+                    titulo: 'Ciclo del Nitrógeno (en español)',
+                    pie: 'Papel fundamental de las bacterias fijadoras, nitrificantes y desnitrificantes en el reciclaje del nitrógeno.',
+                    fondoClaro: true
+                }
+            ],
             teoriaHtml: `
                 <div class="bio-cards-grid">
                     <div class="bio-card" style="border-top-color:#f59e0b;">
