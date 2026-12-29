@@ -240,14 +240,16 @@
         `).join('');
 
         const ytUrl = sub.video?.embedId
-            ? `https://www.youtube.com/embed/${sub.video.embedId}?rel=0`
+            ? `https://www.youtube-nocookie.com/embed/${sub.video.embedId}?rel=0`
             : '';
-        const ytSearch = `https://www.youtube.com/results?search_query=${encodeURIComponent(sub.video?.busqueda || (sub.titulo + ' A Cierta Ciencia'))}`;
+        const ytDirect = sub.video?.embedId
+            ? `https://www.youtube.com/watch?v=${sub.video.embedId}`
+            : `https://www.youtube.com/results?search_query=${encodeURIComponent(sub.video?.busqueda || (sub.titulo + ' A Cierta Ciencia'))}`;
 
         const videoHtml = sub.video ? `
             <section class="bio-section-block bio-video-block">
                 <h3 class="bio-h3"><i class="fa-brands fa-youtube" style="color:#ff4d4d;"></i> Video de Apoyo: ${sub.video.titulo}</h3>
-                <p style="color:#cbd5e1; margin-bottom:14px;">Canal educativo recomendado: <strong>${sub.video.canal || 'A Cierta Ciencia / EcologíaVerde'}</strong></p>
+                <p style="color:#cbd5e1; margin-bottom:14px;">Canal educativo verificado: <strong>${sub.video.canal || 'A Cierta Ciencia / EcologíaVerde'}</strong></p>
                 ${ytUrl ? `
                     <div class="bio-video-frame">
                         <iframe src="${ytUrl}" title="${sub.video.titulo}" frameborder="0"
@@ -256,9 +258,9 @@
                     </div>
                 ` : ''}
                 <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                    <span style="font-size:0.9rem; color:#94a3b8;"><i class="fa-solid fa-circle-info"></i> Si tu red escolar restringe YouTube embebido, ábrelo directamente:</span>
-                    <a href="${ytSearch}" target="_blank" rel="noopener noreferrer" class="bio-btn-outline">
-                        <i class="fa-brands fa-youtube" style="color:#ff4d4d;"></i> Ver clase en YouTube
+                    <span style="font-size:0.9rem; color:#94a3b8;"><i class="fa-solid fa-circle-info"></i> ¿Prefieres verlo en pantalla completa de YouTube?</span>
+                    <a href="${ytDirect}" target="_blank" rel="noopener noreferrer" class="bio-btn-outline">
+                        <i class="fa-brands fa-youtube" style="color:#ff4d4d;"></i> Abrir video en YouTube
                     </a>
                 </div>
             </section>

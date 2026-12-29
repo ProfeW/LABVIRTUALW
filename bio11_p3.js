@@ -65,7 +65,7 @@
                 { titulo: 'Mercurio en peces de ríos con minería ilegal', html: '<p>El agua puede tener apenas 0,001 ppm de mercurio, el plancton 0,05 ppm, los peces pequeños 0,5 ppm y los grandes peces carnívoros (como el bagre) superan 5 ppm (<strong>biomagnificación</strong>), volviéndose tóxicos para las comunidades ribereñas.</p>' },
                 { titulo: 'El pez león y el retamo espinoso en Colombia', html: '<p>El pez león (originario del Indo-Pacífico) depreda alevinos nativos en el Caribe colombiano sin tener depredadores locales; el retamo espinoso desplaza frailejones en los páramos andinos y propicia incendios.</p>' }
             ],
-            video: { titulo: 'Eutrofización, biomagnificación y especies invasoras', canal: 'EcologíaVerde', embedId: 'F7z9qJ3kY2A', busqueda: 'EcologiaVerde eutrofizacion biomagnificacion especies invasoras' },
+            video: { titulo: '¿Qué es la eutrofización? — Causas y Soluciones', canal: 'EcologíaVerde', embedId: 'P3IExwtmJOQ', busqueda: 'EcologiaVerde eutrofizacion causas y soluciones' },
             miniTest: [
                 {
                     nivel: 1, competencia: 'indagacion',
@@ -162,7 +162,7 @@
                 { titulo: 'Control biológico de la broca del café en Colombia', html: '<p>Caficultores del Huila y Eje Cafetero utilizan el hongo <em>Beauveria bassiana</em> y avispas parasitoides (<em>Cephalonomia stephanoderis</em>) para atacar específicamente a la broca sin contaminar el grano ni las quebradas.</p>' },
                 { titulo: 'Insulina humana recombinante', html: '<p>Insertar el gen humano de la insulina en bacterias <em>E. coli</em> permitió producir insulina segura, económica y abundante para millones de personas con diabetes sin sacrificar animales.</p>' }
             ],
-            video: { titulo: 'Control biológico de plagas y biotecnología (transgénicos)', canal: 'A Cierta Ciencia', embedId: '0k5fE6a8pU0', busqueda: 'A Cierta Ciencia biotecnologia transgenicos control biologico de plagas' },
+            video: { titulo: 'Bioeconomía y Biotecnología como alternativa sostenible', canal: 'DW Documental', embedId: 'CtvGfaL2Dtg', busqueda: 'DW Documental bioeconomia biotecnologia' },
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',
@@ -262,7 +262,7 @@
                 { titulo: 'Detectar un experimento mal diseñado', html: '<p>Si un estudiante coloca la Planta A con fertilizante <strong>al sol</strong> y la Planta B sin fertilizante <strong>a la sombra</strong>, el diseño es <strong>inválido</strong> porque cambió 2 variables a la vez (fertilizante y luz). Solución: poner ambas bajo la misma luz.</p>' },
                 { titulo: 'Elegir la pregunta de investigación adecuada', html: '<p>Si la tabla mide <em>pH del suelo</em> vs. <em>número de flores</em>, la pregunta correcta es: <em>"¿Cómo influye el pH del suelo en la cantidad de flores producidas por la planta?"</em> (menciona VI y VD).</p>' }
             ],
-            video: { titulo: 'Variables independiente, dependiente y de control en experimentos', canal: 'A Cierta Ciencia', embedId: 'F7z9qJ3kY2A', busqueda: 'A Cierta Ciencia metodo cientifico variable independiente dependiente control' },
+            video: { titulo: 'Método Científico [6 Pasos y Diseño Experimental]', canal: 'A Cierta Ciencia', embedId: 'zMYRU4S_RSk', busqueda: 'A Cierta Ciencia metodo cientifico pasos' },
             miniTest: [
                 {
                     nivel: 1, competencia: 'indagacion',
@@ -361,7 +361,7 @@
                 { titulo: 'El matraz de cuello de cisne de Louis Pasteur', html: '<p>Pasteur hirvió caldo en matraces con cuello curvo que dejaban entrar aire pero atrapaban el polvo y microbios en la curva: el caldo permaneció estéril indefinidamente. Al romper el cuello, aparecieron microbios, refutando la generación espontánea.</p>' },
                 { titulo: '¿Por qué la Gran Oxidación cambió el planeta?', html: '<p>Las primeras cianobacterias fotosintéticas liberaron O<sub>2</sub> masivamente hace ~2.400 Ma, permitiendo luego la respiración aerobia (36 ATP) y la formación de la capa de ozono que protegió la vida terrestre.</p>' }
             ],
-            video: { titulo: 'Origen de la vida, Miller-Urey y teoría endosimbiótica', canal: 'A Cierta Ciencia', embedId: '3xn6M8pK18Q', busqueda: 'A Cierta Ciencia origen de la vida Miller Urey teoria endosimbiotica' },
+            video: { titulo: 'Cómo nacieron las células con núcleo: La Endosimbiosis', canal: 'Evolución desde los Dinosaurios', embedId: 'CRFbNezcojg', busqueda: 'teoria endosimbiotica origen de la vida' },
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',
@@ -465,7 +465,7 @@
                 { titulo: 'Adaptaciones del frailejón (<em>Espeletia</em>) al páramo', html: '<p>Sus hojas en roseta cubiertas de vellosidades blancas (tricomas) reflejan el exceso de radiación UV, atrapan gotitas de neblina y protegen el tallo contra heladas nocturnas, liberando agua lentamente hacia las quebradas.</p>' },
                 { titulo: 'Importancia de los páramos del Huila (Macizo Colombiano)', html: '<p>En el Macizo Colombiano nacen los ríos Magdalena, Cauca, Patía y Caquetá. Proteger estos páramos frente a la minería y la ganadería extensiva garantiza agua potable para millones de colombianos.</p>' }
             ],
-            video: { titulo: 'Biomas y ecosistemas estratégicos de Colombia', canal: 'EcologíaVerde', embedId: 'F7z9qJ3kY2A', busqueda: 'ecosistemas estrategicos de Colombia paramos pisos termicos biodiversidad' },
+            video: { titulo: 'Los páramos de Colombia (Ecosistemas Estratégicos)', canal: 'DW Español', embedId: 'X3LjY3ZpJQo', busqueda: 'DW Espanol los paramos de Colombia' },
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',

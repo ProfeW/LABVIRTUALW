@@ -77,7 +77,7 @@
                 { titulo: 'Cruce de dos plantas heterocigotas (Aa × Aa)', html: '<p>Si semilla lisa (A) domina sobre rugosa (a), cruzar Aa × Aa produce 25 % AA, 50 % Aa y 25 % aa. En fenotipo: <strong>75 % semillas lisas y 25 % semillas rugosas</strong> (razón 3:1).</p>' },
                 { titulo: 'Grupos sanguíneos ABO (Codominancia)', html: '<p>Si la madre es heterocigota tipo A (I<sup>A</sup>i) y el padre es heterocigoto tipo B (I<sup>B</sup>i), sus hijos tienen 25 % de probabilidad de ser <strong>AB</strong> (I<sup>A</sup>I<sup>B</sup>), 25 % <strong>A</strong> (I<sup>A</sup>i), 25 % <strong>B</strong> (I<sup>B</sup>i) y 25 % <strong>O</strong> (ii).</p>' }
             ],
-            video: { titulo: 'Leyes de Mendel, cuadros de Punnett y herencia no mendeliana', canal: 'A Cierta Ciencia', embedId: 'k-0-V9hX2p8', busqueda: 'A Cierta Ciencia leyes de mendel cuadro de punnett herencia no mendeliana' },
+            video: { titulo: 'Las Leyes de Mendel y Cuadro de Punnett paso a paso', canal: 'A Cierta Ciencia', embedId: 'LXXK2l1pdv8', busqueda: 'A Cierta Ciencia leyes de mendel cuadro de punnett' },
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',
@@ -182,7 +182,7 @@
                 { titulo: '¿Por qué un padre daltónico NO transmite el daltonismo a su hijo varón?', html: '<p>Un padre (X<sup>d</sup>Y) siempre entrega su cromosoma <strong>Y</strong> a los hijos varones y su cromosoma <strong>X<sup>d</sup></strong> exclusivamente a sus hijas mujeres. Por eso el daltonismo nunca pasa de padre a hijo varón, sino de madre portadora a hijo varón.</p>' },
                 { titulo: 'Identificar un rasgo recesivo en un pedigrí', html: '<p>Si una pareja de padres <strong>no sombreados (sanos)</strong> tiene un hijo <strong>sombreado (afectado)</strong>, el rasgo es necesariamente <strong>recesivo</strong>: ambos padres (o la madre en ligado al X) ocultaban el alelo recesivo.</p>' }
             ],
-            video: { titulo: 'Herencia ligada al sexo y árboles genealógicos', canal: 'A Cierta Ciencia', embedId: 'k-0-V9hX2p8', busqueda: 'A Cierta Ciencia herencia ligada al sexo daltonismo hemofilia pedigri' },
+            video: { titulo: 'Herencia ligada al sexo: Daltonismo y Hemofilia', canal: 'La Profe Joha', embedId: 'BDdc2j2h7jY', busqueda: 'herencia ligada al sexo daltonismo hemofilia' },
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',
@@ -307,7 +307,7 @@
                 { titulo: 'Transcribir y traducir 3\'-TAC GGA CCT ATT-5\' paso a paso', html: '<p><strong>Paso 1 (Transcripción):</strong> emparejamos cada base del ADN con su complemento en ARN (A→U, T→A, C→G, G→C) → <code>5\'-AUG CCU GGA UAA-3\'</code>.<br><strong>Paso 2 (Traducción):</strong> buscamos cada codón en la tabla → <strong>Met − Pro − Gly − STOP</strong>.</p>' },
                 { titulo: '¿Por qué un gen determina un rasgo físico?', html: '<p>Un gen no "es" el color de ojos directamente; el gen contiene las instrucciones para fabricar una <strong>proteína (enzima)</strong> que produce el pigmento melanina en el iris.</p>' }
             ],
-            video: { titulo: 'ADN, ARN, transcripción y traducción de proteínas', canal: 'A Cierta Ciencia', embedId: '0k5fE6a8pU0', busqueda: 'A Cierta Ciencia ADN ARN transcripcion y traduccion sintesis de proteinas' },
+            video: { titulo: 'Diferencias entre ADN y ARN [Fácil y Rápido]', canal: 'A Cierta Ciencia', embedId: 'ATuW5UGR2Dc', busqueda: 'A Cierta Ciencia diferencias entre ADN y ARN' },
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',
@@ -398,7 +398,7 @@
                 { titulo: 'Anemia falciforme (1 sola base cambiada)', html: '<p>Un cambio de <strong>GAA → GUA</strong> en el gen de la hemoglobina sustituye Ácido Glutámico por Valina (mutación de sentido erróneo). Esto deforma los glóbulos rojos en forma de hoz.</p>' },
                 { titulo: 'Mutaciones beneficiosas en bacterias', html: '<p>Una mutación aleatoria en una bacteria puede modificar la proteína diana de un antibiótico, permitiéndole sobrevivir y reproducirse cuando se aplica el medicamento.</p>' }
             ],
-            video: { titulo: 'Tipos de mutaciones genéticas y sus consecuencias', canal: 'A Cierta Ciencia', embedId: '0k5fE6a8pU0', busqueda: 'A Cierta Ciencia mutaciones geneticas tipos consecuencias' },
+            video: { titulo: '¿Qué es la Genética y cómo cambian los genes?', canal: 'A Cierta Ciencia', embedId: 'PTVak_wKNkQ', busqueda: 'A Cierta Ciencia genetica mutaciones' },
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',
@@ -500,7 +500,7 @@
                 { titulo: 'Resistencia de bacterias a los antibióticos (Explicación Darwiniana)', html: '<p><strong>Incorrecto (Lamarck):</strong> "Las bacterias se acostumbran al antibiótico y cambian para defenderse".<br><strong>Correcto (Darwin):</strong> En la población ya existían por mutación aleatoria algunas bacterias resistentes; el antibiótico mata a las sensibles y solo las resistentes sobreviven y se reproducen.</p>' },
                 { titulo: 'Leer parentesco en un cladograma', html: '<p>Dos especies están más emparentadas cuanto más reciente (más arriba/derecha) sea el <strong>nodo (ancestro común)</strong> que comparten, no por cuán parecidas se vean por fuera.</p>' }
             ],
-            video: { titulo: 'Selección natural, especiación y cómo leer cladogramas', canal: 'A Cierta Ciencia', embedId: 'U1ESzndr6q4', busqueda: 'A Cierta Ciencia seleccion natural Darwin especiacion cladogramas' },
+            video: { titulo: 'La teoría evolutiva de Darwin: Selección Natural', canal: 'Bioniverse', embedId: 'VvWn0CBIv9Y', busqueda: 'teoria evolutiva Darwin seleccion natural' },
             miniTest: [
                 {
                     nivel: 1, competencia: 'explicacion',
@@ -607,7 +607,7 @@
                 { titulo: 'Efecto cascada al extinguir un depredador tope', html: '<p>Si desaparecen los jaguares en un bosque, aumenta la población de venados (herbívoros), lo que sobrepastorea las plántulas y reduce la regeneración del bosque.</p>' },
                 { titulo: 'Recuperación de un bosque tras un incendio forestal', html: '<p>Como el suelo y el banco de semillas permanecen, primero brotan pastos y arbustos pioneros y décadas después árboles grandes: es una <strong>sucesión ecológica secundaria</strong>.</p>' }
             ],
-            video: { titulo: 'Redes tróficas, regla del 10%, ciclos biogeoquímicos y sucesión ecológica', canal: 'EcologíaVerde / A Cierta Ciencia', embedId: 'X546o58K5VQ', busqueda: 'A Cierta Ciencia redes troficas ciclos biogeoquimicos sucesion ecologica' },
+            video: { titulo: 'Ciclo del Nitrógeno y Ciclos Biogeoquímicos', canal: 'La Profe Joha', embedId: 'EZkrnwMeNwk', busqueda: 'ciclos biogeoquimicos ciclo del nitrogeno carbono' },
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',
@@ -726,7 +726,7 @@
                 { titulo: 'Especie introducida sin depredadores vs. estabilización en K', html: '<p>Cuando se introdujeron conejos en Australia sin depredadores naturales, crecieron en <strong>curva J</strong> devastando pastizales; luego, al agotarse el alimento y entrar patógenos, la población se ajustó a la <strong>capacidad de carga (K)</strong>.</p>' },
                 { titulo: 'Desfase en el ciclo depredador-presa', html: '<p>En las gráficas liebre-lince, el pico de depredadores siempre ocurre <strong>ligeramente después</strong> del pico de presas, porque los depredadores necesitan primero abundancia de alimento para reproducirse.</p>' }
             ],
-            video: { titulo: 'Dinámica de poblaciones, curvas J y S y capacidad de carga', canal: 'EcologíaVerde', embedId: 'F7z9qJ3kY2A', busqueda: 'EcologiaVerde dinamica de poblaciones curva J curva S capacidad de carga' },
+            video: { titulo: 'Dinámica de poblaciones y crecimiento ecológico', canal: 'Raúl Alva, Profesor de Ciencias', embedId: 'GzA6F2zxsV4', busqueda: 'dinamica de poblaciones curvas J y S capacidad de carga' },
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',

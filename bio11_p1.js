@@ -135,7 +135,7 @@
                 { titulo: 'Célula muscular vs. célula pancreática', html: '<p>Una <strong>célula muscular cardíaca</strong> contrae miles de veces al día, por lo que posee miles de <strong>mitocondrias</strong> para generar ATP constante. En cambio, una <strong>célula beta del páncreas</strong> fabrica y exporta la proteína insulina hacia la sangre, por lo que destaca por tener un <strong>Retículo Endoplasmático Rugoso y un Aparato de Golgi</strong> muy desarrollados.</p>' },
                 { titulo: 'Clasificación microscópica de una muestra desconocida', html: '<p>Si observamos al microscopio un organismo unicelular con <strong>pared celular, cloroplastos y núcleo definido</strong>, concluimos que es una <strong>eucariota autótrofa</strong> (como una microalga). Si no tiene núcleo ni organelos membranosos, pero sí ADN circular y ribosomas, es una <strong>procariota</strong> (bacteria).</p>' }
             ],
-            video: { titulo: 'La célula, tipos de células y función de los organelos', canal: 'A Cierta Ciencia', embedId: '3xn6M8pK18Q', busqueda: 'A Cierta Ciencia la celula tipos de celulas y organelos' },
+            video: { titulo: 'Organelos celulares y sus funciones [Fácil y Rápido]', canal: 'A Cierta Ciencia', embedId: 'Oo57tMOx0pk', busqueda: 'A Cierta Ciencia organelos celulares y sus funciones' },
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',
@@ -264,7 +264,7 @@
                 { titulo: '¿Por qué se marchita una ensalada de lechuga al echarle sal?', html: '<p>Al agregar sal (NaCl) sobre las hojas, el líquido exterior se vuelve <strong>hipertónico</strong> respecto al interior de las células vegetales. Por <strong>ósmosis</strong>, el agua sale de las vacuolas hacia el exterior, las células pierden turgencia (<strong>plasmólisis</strong>) y la hoja se vuelve blanda y marchita.</p>' },
                 { titulo: '¿Por qué un pez de agua dulce muere si se coloca en el mar?', html: '<p>El agua de mar es fuertemente <strong>hipertónica</strong> frente a los fluidos internos de un pez de río. El pez pierde agua rápidamente por ósmosis a través de sus branquias, sufriendo deshidratación celular severa.</p>' }
             ],
-            video: { titulo: 'Transporte celular: difusión, ósmosis y transporte activo', canal: 'A Cierta Ciencia', embedId: '3xn6M8pK18Q', busqueda: 'A Cierta Ciencia transporte celular osmosis difusion transporte activo' },
+            video: { titulo: '¿Qué es la ósmosis y el transporte celular?', canal: 'Biología desde cero', embedId: 'tLjcKe04RX0', busqueda: 'Biologia desde cero osmosis transporte celular' },
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',
@@ -397,7 +397,7 @@
                 { titulo: 'Calambres y ácido láctico en ejercicio intenso', html: '<p>Al correr a máxima velocidad, el oxígeno que llega al músculo no basta para cubrir la demanda por respiración aerobia. Las células musculares activan la <strong>fermentación láctica</strong> (2 ATP rápidos) y acumulan <strong>ácido láctico</strong>, produciendo fatiga y ardor muscular.</p>' },
                 { titulo: 'Fermentación del pan y del café', html: '<p>En panadería, las levaduras (<em>Saccharomyces cerevisiae</em>) fermentan azúcares sin oxígeno produciendo <strong>CO<sub>2</sub></strong> (que hace crecer la masa) y etanol (que se evapora al hornear). En el beneficio del café, la fermentación degrada el mucílago desarrollando aromas.</p>' }
             ],
-            video: { titulo: 'Fotosíntesis y respiración celular explicadas fácil', canal: 'A Cierta Ciencia', embedId: 'X546o58K5VQ', busqueda: 'A Cierta Ciencia fotosintesis y respiracion celular' },
+            video: { titulo: 'Fotosíntesis — Fase Luminosa y Proceso Celular', canal: 'La Profe Joha', embedId: '1SPoX9bpGiY', busqueda: 'fotosintesis y respiracion celular' },
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',
@@ -523,7 +523,7 @@
                 { titulo: 'Regeneración de la piel tras una raspadura (Mitosis)', html: '<p>Las células epiteliales vecinas a la herida duplican su ADN en la fase S y entran en <strong>mitosis</strong> para producir copias exactas (2n = 46) que cierran el tejido sin alterar la información genética.</p>' },
                 { titulo: 'Por qué los gametos deben ser haploides (Meiosis)', html: '<p>Si los óvulos y espermatozoides fueran diploides (46 cromosomas), al fecundarse el cigoto tendría 92 cromosomas y se duplicaría en cada generación. La <strong>meiosis</strong> reduce a la mitad (n = 23) para que al unirse se restablezca 2n = 46.</p>' }
             ],
-            video: { titulo: 'Diferencias entre mitosis y meiosis', canal: 'A Cierta Ciencia', embedId: 'U1ESzndr6q4', busqueda: 'A Cierta Ciencia mitosis y meiosis diferencias' },
+            video: { titulo: 'División celular: Mitosis y sus Fases [Fácil y Rápido]', canal: 'A Cierta Ciencia', embedId: 'nmB7db5gPW8', busqueda: 'A Cierta Ciencia mitosis y meiosis diferencias' },
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',
@@ -626,7 +626,7 @@
                 { titulo: 'Respuesta integrada al correr una maratón', html: '<p>Los músculos demandan más ATP → aumenta la frecuencia respiratoria (ingresa más O<sub>2</sub> y elimina CO<sub>2</sub>), el corazón late más rápido (circulatorio entrega O<sub>2</sub> y glucosa) y los riñones reabsorben más agua (orina concentrada) para compensar el sudor que enfría el cuerpo.</p>' },
                 { titulo: 'Aclimatación a grandes altitudes (ej. Bogotá o Nevado del Huila)', html: '<p>A mayor altitud disminuye la presión parcial de O<sub>2</sub>. Como respuesta homeostática, el cuerpo incrementa la ventilación pulmonar y, tras varios días, produce más <strong>glóbulos rojos</strong> (eritropoyesis) para transportar más oxígeno en sangre.</p>' }
             ],
-            video: { titulo: 'Homeostasis e integración de los sistemas del cuerpo humano', canal: 'A Cierta Ciencia', embedId: 'F7z9qJ3kY2A', busqueda: 'A Cierta Ciencia homeostasis sistemas del cuerpo humano' },
+            video: { titulo: '¿Qué es la Homeostasis? [Fácil y Rápido]', canal: 'A Cierta Ciencia', embedId: 'yKQGn1yqfr8', busqueda: 'A Cierta Ciencia homeostasis' },
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',
@@ -756,7 +756,7 @@
                 { titulo: 'Retirar la mano de una olla caliente vs. regular el azúcar tras almorzar', html: '<p>El contacto con el calor activa un <strong>arco reflejo nervioso</strong> (respuesta en milisegundos vía médula espinal). En cambio, al almorzar, la regulación de la glucosa mediante <strong>insulina</strong> es endocrina (viaja por sangre y actúa durante horas).</p>' },
                 { titulo: '¿Por qué un antibiótico NO cura una gripa común?', html: '<p>La gripa es causada por un <strong>virus</strong>, que carece de pared celular y ribosomas propios. Los antibióticos atacan estructuras bacterianas; tomarlos sin receta para virus no cura la gripa y selecciona <strong>bacterias resistentes</strong>.</p>' }
             ],
-            video: { titulo: 'Sistema nervioso, endocrino e inmunológico y vacunas', canal: 'A Cierta Ciencia', embedId: 'F7z9qJ3kY2A', busqueda: 'A Cierta Ciencia sistema nervioso endocrino e inmunologico vacunas' },
+            video: { titulo: '¿Qué es el Sistema Nervioso? [Fácil y Rápido]', canal: 'A Cierta Ciencia', embedId: 'FFqLD8S5wtw', busqueda: 'A Cierta Ciencia sistema nervioso endocrino inmune' },
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',

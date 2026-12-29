@@ -53,7 +53,7 @@
                 { titulo: 'Alimento ultraprocesado vs. comida balanceada', html: '<p>Una bebida azucarada aporta 40 g de azúcar simple sin fibra ni proteína → pico rápido de glucosa y hambre en 1 hora. Un almuerzo con arroz integral, fríjol, huevo y ensalada libera energía gradualmente y aporta aminoácidos esenciales.</p>' },
                 { titulo: 'Deficiencia de hierro (Anemia ferropénica)', html: '<p>El hierro (Fe) es parte central de la <strong>hemoglobina</strong>. Sin suficiente hierro en la dieta, los glóbulos rojos transportan menos O<sub>2</sub> y aparece fatiga y palidez.</p>' }
             ],
-            video: { titulo: 'Biomoléculas y nutrición humana equilibrada', canal: 'A Cierta Ciencia', embedId: '3xn6M8pK18Q', busqueda: 'A Cierta Ciencia biomoleculas carbohidratos lipidos proteinas nutricion' },
+            video: { titulo: 'Carbohidratos y Biomoléculas: Funciones y Ejemplos', canal: 'A Cierta Ciencia', embedId: '9_p8ucAG3Iw', busqueda: 'A Cierta Ciencia carbohidratos biomoleculas' },
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',
@@ -150,7 +150,7 @@
                 { titulo: 'Prevención del dengue vs. diabetes tipo 2', html: '<p>El <strong>dengue</strong> es viral transmitido por vector: se previene eliminando criaderos de agua estancada donde se reproduce <em>Aedes aegypti</em>. La <strong>diabetes tipo 2</strong> no es contagiosa: se previene con actividad física regular y dieta baja en ultraprocesados.</p>' },
                 { titulo: '¿Por qué surge la tolerancia en las adicciones?', html: '<p>Al recibir picos artificiales repetidos de dopamina, las neuronas disminuyen sus receptores para protegerse; entonces la persona necesita dosis cada vez mayores solo para sentirse "normal".</p>' }
             ],
-            video: { titulo: 'Enfermedades infecciosas vs crónicas y efecto de drogas en el cerebro', canal: 'A Cierta Ciencia', embedId: 'F7z9qJ3kY2A', busqueda: 'enfermedades infecciosas y cronicas efecto sustancias psicoactivas sinapsis cerebro' },
+            video: { titulo: 'Sistema Nervioso: Neuronas y Sinapsis', canal: 'Arriba la Ciencia', embedId: 'vH_5u_QcslU', busqueda: 'neuronas sinapsis sistema nervioso' },
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',
@@ -261,7 +261,7 @@
                 { titulo: '¿Por qué la píldora o el implante NO previenen el VIH ni el VPH?', html: '<p>Los métodos hormonales evitan la ovulación mediante hormonas sintéticas, pero no crean ninguna barrera física frente a fluidos sexuales donde viajan virus y bacterias. La <strong>doble protección</strong> combina un método anticonceptivo eficaz + <strong>condón</strong>.</p>' },
                 { titulo: 'Vacuna contra el VPH (Virus del Papiloma Humano)', html: '<p>La vacunación temprana contra el VPH entrena al sistema inmune para prevenir las cepas virales causantes de la mayoría de casos de cáncer de cuello uterino.</p>' }
             ],
-            video: { titulo: 'Ciclo menstrual, métodos anticonceptivos y prevención de ITS', canal: 'A Cierta Ciencia', embedId: 'F7z9qJ3kY2A', busqueda: 'A Cierta Ciencia ciclo menstrual hormonas metodos anticonceptivos ITS' },
+            video: { titulo: 'Métodos Anticonceptivos: Clasificación, Tipos y Eficiencia', canal: 'A Cierta Ciencia', embedId: 'SdPU4AQA4jc', busqueda: 'A Cierta Ciencia metodos anticonceptivos ciclo menstrual' },
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',
@@ -370,7 +370,7 @@
                 { titulo: 'Ganadería extensiva y quema de combustibles fósiles', html: '<p>La tala de bosques amazónicos para potreros tiene doble impacto climático: elimina árboles que absorbían CO<sub>2</sub> y añade ganado rumiante que emite grandes cantidades de <strong>metano (CH<sub>4</sub>)</strong>, un gas invernadero muy potente.</p>' },
                 { titulo: 'Blanqueamiento y acidificación de corales', html: '<p>El calentamiento del mar expulsa las algas simbióticas de los corales (blanqueamiento) y el CO<sub>2</sub> disuelto reduce los iones carbonato necesarios para construir sus esqueletos calcáreos.</p>' }
             ],
-            video: { titulo: 'Cambio climático, efecto invernadero y problemas ambientales', canal: 'EcologíaVerde', embedId: 'X546o58K5VQ', busqueda: 'EcologiaVerde cambio climatico efecto invernadero capa de ozono lluvia acida' },
+            video: { titulo: '¿Qué es el Efecto Invernadero? Bien Explicado', canal: 'EcologíaVerde', embedId: 'yhS8uyOBBSU', busqueda: 'EcologiaVerde efecto invernadero cambio climatico' },
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',
@@ -460,7 +460,7 @@
                 { titulo: 'Compostaje de pulpa de café en fincas rurales', html: '<p>En vez de arrojar las aguas mieles y la pulpa de café a las quebradas (contaminando el agua), los caficultores las compostan con lombrices californianas obteniendo <strong>abono orgánico rico en nutrientes</strong> (economía circular).</p>' },
                 { titulo: 'Protección de rondas hídricas con especies nativas', html: '<p>Sembrar árboles nativos (guamo, nacedero, guadua) a lo largo de las orillas de quebradas estabiliza el suelo contra derrumbes, filtra sedimentos y crea corredores biológicos para aves y mamíferos.</p>' }
             ],
-            video: { titulo: 'Desarrollo sostenible, economía circular y conservación ambiental', canal: 'EcologíaVerde', embedId: 'F7z9qJ3kY2A', busqueda: 'EcologiaVerde desarrollo sostenible economia circular conservacion ambiental' },
+            video: { titulo: 'Economía circular y aprovechamiento sostenible de materiales', canal: 'Global Zero Waste', embedId: 'V1cWWunS2tU', busqueda: 'economia circular desarrollo sostenible' },
             miniTest: [
                 {
                     nivel: 1, competencia: 'uso',
