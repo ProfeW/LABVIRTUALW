@@ -3,128 +3,261 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Biología 11° - Menú Principal | LabVirtual W</title>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <title>Biología Grado 11° — Plataforma por Periodos | LabVirtual W</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 
     <style>
         :root {
-            --color-bio-primario: #2ecc71;   
+            --color-bio-primario: #2ecc71;
             --color-bio-secundario: #1abc9c;
-            --color-oscuro: #121e14; /* Un tono oscuro con un toque de verde bosque */
-            --color-texto: #ffffff;
-            --bg-tarjeta: rgba(255, 255, 255, 0.05);
+            --color-oscuro: #0e1811;
+            --color-panel: rgba(15, 29, 20, 0.9);
+            --color-texto: #f1f5f9;
+            --color-muted: #cbd5e1;
         }
 
-        html { scroll-behavior: smooth; }
+        html { scroll-behavior: smooth; font-size: 16.5px; }
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
 
         body {
-            background-color: var(--color-oscuro); color: var(--color-texto);
-            /* Fondo con imagen de naturaleza/biología con un overlay oscuro para que el texto resalte */
-            background-image: linear-gradient(rgba(18, 30, 20, 0.92), rgba(18, 30, 20, 0.98)), url('https://images.unsplash.com/photo-1530508953158-6927d30f40fb?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
-            background-size: cover; background-attachment: fixed; min-height: 100vh;
-        }
-
-        /* --- NAVEGACIÓN --- */
-        nav { 
-            background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(15px); 
-            border-bottom: 1px solid rgba(46, 204, 113, 0.2); 
-            display: flex; justify-content: space-between; align-items: center; 
-            padding: 15px 50px; position: sticky; top: 0; z-index: 1000; 
-        }
-        .logo { font-size: 24px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 10px; text-decoration: none; }
-        .logo i { color: var(--color-bio-primario); }
-        .menu { list-style: none; display: flex; gap: 20px; }
-        .menu a { color: #fff; text-decoration: none; font-weight: 600; padding: 10px 15px; border-radius: 5px; transition: 0.3s; display: flex; align-items: center; gap: 8px; }
-        .menu a:hover { background: rgba(46, 204, 113, 0.1); color: var(--color-bio-primario); }
-
-        /* --- ENCABEZADO --- */
-        .contenedor { max-width: 1200px; margin: 40px auto; padding: 20px; animation: fadeIn 0.8s ease; }
-        
-        .encabezado-area { text-align: center; margin-bottom: 50px; }
-        .badge-grado { display: inline-block; background: rgba(46, 204, 113, 0.2); color: var(--color-bio-primario); padding: 5px 15px; border-radius: 20px; font-weight: 800; letter-spacing: 2px; margin-bottom: 15px; border: 1px solid rgba(46, 204, 113, 0.4);}
-        .encabezado-area h1 { font-size: 3.5rem; color: #fff; margin-bottom: 15px; text-transform: uppercase; }
-        .encabezado-area h1 span { color: var(--color-bio-primario); }
-        .encabezado-area p { color: #ccc; font-size: 1.15rem; max-width: 800px; margin: 0 auto; line-height: 1.6; }
-
-        /* --- GRID DE UNIDADES TEMÁTICAS --- */
-        .grid-unidades { display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 30px; }
-
-        /* --- TARJETA DE UNIDAD --- */
-        .tarjeta-unidad {
-            background: var(--bg-tarjeta);
-            border-radius: 15px;
-            border-top: 5px solid var(--color-bio-primario);
-            border-left: 1px solid rgba(255,255,255,0.05);
-            border-right: 1px solid rgba(255,255,255,0.05);
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-            padding: 30px;
-            transition: 0.3s;
-            display: flex;
-            flex-direction: column;
-        }
-        .tarjeta-unidad:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
-            border-top-color: var(--color-bio-secundario);
-            background: rgba(255, 255, 255, 0.08);
-        }
-
-        .unidad-header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px;}
-        .icono-unidad { font-size: 2.5rem; color: var(--color-bio-primario); background: rgba(46, 204, 113, 0.1); width: 60px; height: 60px; display: flex; justify-content: center; align-items: center; border-radius: 12px; }
-        .unidad-header h2 { font-size: 1.6rem; color: #fff; line-height: 1.2; }
-
-        /* --- LISTA DE TEMAS (MENÚ INTERNO) --- */
-        .lista-temas { display: flex; flex-direction: column; gap: 10px; flex-grow: 1; }
-        
-        .tema-enlace {
-            text-decoration: none;
-            background: rgba(0, 0, 0, 0.4);
-            padding: 12px 18px;
-            border-radius: 8px;
-            color: #ddd;
-            font-size: 1.05rem;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            transition: 0.2s;
-            border: 1px solid transparent;
-        }
-        .tema-enlace i.fa-angle-right { margin-left: auto; color: #555; transition: 0.3s;}
-        .tema-enlace i.icono-tema { color: var(--color-bio-secundario); width: 20px; text-align: center; }
-        
-        .tema-enlace:hover {
-            background: rgba(46, 204, 113, 0.15);
-            border-color: rgba(46, 204, 113, 0.3);
-            color: #fff;
-            transform: translateX(5px);
-        }
-        .tema-enlace:hover i.fa-angle-right { color: var(--color-bio-primario); transform: translateX(3px); }
-
-        /* Categorías o Sub-bloques visuales dentro de una tarjeta */
-        .sub-categoria {
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #888;
-            margin: 15px 0 5px 5px;
-            font-weight: 800;
-        }
-
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        
-        @media (max-width: 768px) { 
-            .grid-unidades { grid-template-columns: 1fr; } 
-            .encabezado-area h1 { font-size: 2.5rem; }
-            nav { padding: 15px 20px; }
-        }
-    </style>
-    <style>
-        body {
+            background-color: var(--color-oscuro);
+            color: var(--color-texto);
+            background-image: linear-gradient(rgba(14, 24, 17, 0.93), rgba(14, 24, 17, 0.98)),
+                url('https://images.unsplash.com/photo-1530508953158-6927d30f40fb?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-attachment: fixed;
+            min-height: 100vh;
+            line-height: 1.7;
             padding-top: max(5mm, env(safe-area-inset-top)) !important;
             padding-bottom: max(5mm, env(safe-area-inset-bottom)) !important;
+        }
+
+        /* --- NAVEGACIÓN ORIGINAL --- */
+        nav {
+            background: rgba(0, 0, 0, 0.42);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(46, 204, 113, 0.25);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 42px; position: sticky; top: 0; z-index: 1000;
+            flex-wrap: wrap; gap: 12px;
+        }
+        .logo { font-size: 1.45rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .logo i { color: var(--color-bio-primario); }
+        .menu { list-style: none; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+        .menu a { color: #fff; text-decoration: none; font-weight: 600; font-size: 0.98rem; padding: 9px 14px; border-radius: 8px; transition: 0.25s; display: flex; align-items: center; gap: 8px; }
+        .menu a:hover { background: rgba(46, 204, 113, 0.14); color: var(--color-bio-primario); }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .contenedor { max-width: 1380px; margin: 26px auto 60px; padding: 0 22px; }
+
+        .encabezado-area { text-align: center; margin-bottom: 26px; }
+        .badge-grado {
+            display: inline-block; background: rgba(46, 204, 113, 0.2); color: var(--color-bio-primario);
+            padding: 6px 18px; border-radius: 999px; font-weight: 800; letter-spacing: 1.6px; font-size: 0.88rem;
+            margin-bottom: 10px; border: 1px solid rgba(46, 204, 113, 0.45);
+        }
+        .encabezado-area h1 { font-size: 2.6rem; color: #fff; margin-bottom: 8px; text-transform: uppercase; line-height: 1.2; }
+        .encabezado-area h1 span { color: var(--color-bio-primario); }
+        .encabezado-area p { color: var(--color-muted); font-size: 1.1rem; max-width: 860px; margin: 0 auto; }
+
+        /* --- 4 TARJETAS SUPERIORES DE PERIODOS --- */
+        .bio-periods-bar {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px;
+        }
+        .bio-period-card {
+            background: rgba(15, 29, 20, 0.82); border: 1px solid rgba(46, 204, 113, 0.22);
+            border-top: 4px solid var(--color-bio-primario); border-radius: 14px;
+            padding: 16px 18px; text-align: left; color: #e2e8f0; cursor: pointer;
+            transition: 0.25s; display: flex; flex-direction: column; gap: 5px;
+        }
+        .bio-period-card:hover { transform: translateY(-3px); background: rgba(46, 204, 113, 0.12); }
+        .bio-period-card.active {
+            background: linear-gradient(135deg, rgba(46, 204, 113, 0.22), rgba(26, 188, 156, 0.18));
+            border-color: var(--color-bio-primario); box-shadow: 0 10px 28px rgba(46, 204, 113, 0.2);
+        }
+        .bio-period-card .p-tag { font-size: 0.82rem; font-weight: 800; color: var(--color-bio-primario); letter-spacing: 1px; }
+        .bio-period-card .p-name { font-size: 1.04rem; font-weight: 700; color: #fff; line-height: 1.3; }
+        .bio-period-card .p-meta { font-size: 0.86rem; color: #94a3b8; }
+
+        /* --- WORKSPACE: MENÚ LATERAL + CONTENIDO --- */
+        .bio-layout { display: grid; grid-template-columns: 310px 1fr; gap: 22px; align-items: start; }
+
+        .bio-sidebar {
+            background: var(--color-panel); border: 1px solid rgba(46, 204, 113, 0.25);
+            border-radius: 16px; padding: 18px; position: sticky; top: 82px;
+        }
+        .bio-side-head { border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px; margin-bottom: 14px; }
+        .bio-side-badge { font-size: 0.78rem; font-weight: 800; color: var(--color-bio-secundario); letter-spacing: 1px; }
+        .bio-side-head h3 { font-size: 1.12rem; color: #fff; margin: 4px 0; line-height: 1.3; }
+        .bio-side-head p { font-size: 0.88rem; color: #94a3b8; }
+
+        .bio-side-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+        .bio-side-item {
+            width: 100%; text-align: left; text-decoration: none;
+            background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px; padding: 11px 13px; color: #e2e8f0; cursor: pointer;
+            display: flex; align-items: center; gap: 10px; font-size: 0.96rem; font-weight: 500;
+            transition: 0.2s; line-height: 1.35;
+        }
+        .bio-side-item:hover { background: rgba(46, 204, 113, 0.14); border-color: rgba(46, 204, 113, 0.4); color: #fff; }
+        .bio-side-item.active {
+            background: rgba(46, 204, 113, 0.24); border-color: var(--color-bio-primario);
+            color: #fff; font-weight: 700;
+        }
+        .bio-side-code {
+            background: rgba(46, 204, 113, 0.2); color: #2ecc71; font-weight: 800; font-size: 0.84rem;
+            padding: 3px 8px; border-radius: 6px; flex-shrink: 0; font-family: 'Fira Code', monospace;
+        }
+
+        .bio-eval-final-btn {
+            width: 100%; text-align: left; padding: 14px 16px; border-radius: 12px; cursor: pointer;
+            background: linear-gradient(135deg, #16a34a, #0d9488); border: 2px solid #4ade80;
+            color: #fff; display: flex; align-items: center; gap: 12px; transition: 0.25s;
+            box-shadow: 0 8px 24px rgba(22, 163, 74, 0.3);
+        }
+        .bio-eval-final-btn:hover, .bio-eval-final-btn.active { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(46, 204, 113, 0.45); }
+        .bio-eval-final-btn i { font-size: 1.45rem; }
+        .bio-eval-final-btn strong { display: block; font-size: 0.98rem; line-height: 1.25; }
+        .bio-eval-final-btn small { font-size: 0.8rem; color: #dcfce7; }
+
+        /* --- PANEL PRINCIPAL (LETRA AMPLIADA Y CÓMODA) --- */
+        .bio-main {
+            background: var(--color-panel); border: 1px solid rgba(46, 204, 113, 0.25);
+            border-radius: 18px; padding: 28px 30px; min-width: 0;
+        }
+        .bio-content-header {
+            display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;
+            border-bottom: 2px solid rgba(46, 204, 113, 0.25); padding-bottom: 18px; margin-bottom: 24px;
+        }
+        .bio-pill-period {
+            display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.84rem; font-weight: 800;
+            background: rgba(26, 188, 156, 0.18); color: #5eead4; margin-bottom: 8px;
+        }
+        .bio-content-header h2 { font-size: 1.85rem; color: #fff; line-height: 1.25; margin-bottom: 6px; }
+        .bio-sub-resumen { font-size: 1.04rem; color: var(--color-muted); }
+
+        .bio-section-block { margin-bottom: 28px; }
+        .bio-h3 { font-size: 1.32rem; color: #fff; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+
+        /* Tarjetas de teoría */
+        .bio-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 18px; }
+        .bio-card {
+            background: rgba(6, 14, 10, 0.72); border: 1px solid rgba(255,255,255,0.1);
+            border-top: 4px solid var(--color-bio-primario); border-radius: 14px; padding: 18px 20px;
+        }
+        .bio-card h4 { font-size: 1.12rem; color: #fff; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .bio-card p, .bio-card li { font-size: 1.02rem; color: #e2e8f0; line-height: 1.65; }
+        .bio-card ul { padding-left: 20px; display: flex; flex-direction: column; gap: 7px; }
+
+        /* Tablas */
+        .bio-table-wrap { overflow-x: auto; margin-top: 12px; }
+        .bio-table { width: 100%; border-collapse: collapse; font-size: 0.98rem; background: rgba(6, 14, 10, 0.8); border-radius: 10px; overflow: hidden; }
+        .bio-table th { background: rgba(46, 204, 113, 0.22); color: #86efac; text-align: left; padding: 11px 14px; font-weight: 700; }
+        .bio-table td { padding: 10px 14px; border-top: 1px solid rgba(255,255,255,0.08); color: #f1f5f9; }
+
+        /* Tooltip SVG interactivo */
+        .bio-tooltip-bar {
+            background: rgba(46, 204, 113, 0.14); border: 1px solid rgba(46, 204, 113, 0.4);
+            color: #ecfdf5; border-radius: 10px; padding: 11px 15px; margin-bottom: 12px; font-size: 1rem;
+        }
+        .bio-svg-hit { cursor: pointer; transition: 0.2s; }
+        .bio-svg-hit:hover { filter: brightness(1.35) drop-shadow(0 0 8px #2ecc71); }
+
+        /* Ejemplos */
+        .bio-examples-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+        .bio-example-box {
+            background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.35);
+            border-radius: 14px; padding: 18px 20px;
+        }
+        .bio-example-title { font-size: 1.06rem; font-weight: 700; color: #fde68a; margin-bottom: 8px; }
+        .bio-example-body p { font-size: 1.02rem; color: #f1f5f9; line-height: 1.65; }
+
+        /* Video YouTube responsivo */
+        .bio-video-frame {
+            position: relative; width: 100%; padding-bottom: 56.25%; height: 0;
+            border-radius: 14px; overflow: hidden; border: 1px solid rgba(46, 204, 113, 0.35);
+            background: #000;
+        }
+        .bio-video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+        /* Botones */
+        .bio-btn-primary {
+            background: linear-gradient(135deg, #2ecc71, #1abc9c); color: #052e16;
+            border: none; border-radius: 10px; font-weight: 800; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 8px; transition: 0.2s;
+        }
+        .bio-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(46, 204, 113, 0.35); }
+        .bio-btn-primary:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+        .bio-btn-outline {
+            background: rgba(255,255,255,0.06); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.22);
+            border-radius: 10px; padding: 9px 16px; font-size: 0.94rem; font-weight: 600;
+            text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+        }
+        .bio-btn-outline:hover { background: rgba(46, 204, 113, 0.16); border-color: #2ecc71; color: #fff; }
+
+        /* Preguntas Mini-Test y Macro-Test */
+        .bio-q-card {
+            background: rgba(6, 14, 10, 0.78); border: 1px solid rgba(255,255,255,0.12);
+            border-left: 5px solid var(--color-bio-primario); border-radius: 14px;
+            padding: 20px 22px; margin-bottom: 18px;
+        }
+        .bio-q-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+        .bio-q-num { font-weight: 800; color: var(--color-bio-primario); font-size: 0.95rem; letter-spacing: 0.8px; }
+        .bio-q-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+        .bio-q-badge { padding: 3px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; border: 1px solid rgba(255,255,255,0.2); }
+        .bio-q-badge.lvl { background: rgba(245,158,11,0.18); color: #fde68a; border-color: #f59e0b; }
+        .bio-q-context { font-size: 1.03rem; color: #cbd5e1; margin-bottom: 12px; }
+        .bio-q-visual { margin: 12px 0; overflow-x: auto; }
+        .bio-q-stem { font-size: 1.08rem; font-weight: 700; color: #fff; margin-bottom: 14px; }
+        .bio-q-options { display: flex; flex-direction: column; gap: 10px; }
+        .bio-opt {
+            display: flex; align-items: flex-start; gap: 10px; padding: 12px 15px;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 10px; cursor: pointer; font-size: 1.01rem; color: #f1f5f9; transition: 0.2s;
+        }
+        .bio-opt:hover { background: rgba(46, 204, 113, 0.12); border-color: rgba(46, 204, 113, 0.4); }
+        .bio-opt.selected { background: rgba(56, 189, 248, 0.16); border-color: #38bdf8; }
+        .bio-opt.correct { background: rgba(46, 204, 113, 0.24); border-color: #2ecc71; color: #fff; }
+        .bio-opt.wrong { background: rgba(239, 68, 68, 0.22); border-color: #ef4444; color: #fecaca; }
+        .bio-opt input { margin-top: 5px; transform: scale(1.2); accent-color: #2ecc71; }
+
+        .bio-fb-box { display: none; margin-top: 14px; padding: 14px 16px; border-radius: 10px; font-size: 0.98rem; line-height: 1.6; }
+        .bio-fb-box.show { display: block; }
+        .bio-fb-box.ok { background: rgba(46, 204, 113, 0.16); border: 1px solid #2ecc71; color: #dcfce7; }
+        .bio-fb-box.err { background: rgba(239, 68, 68, 0.16); border: 1px solid #ef4444; color: #fee2e2; }
+
+        /* Reporte TRI */
+        .bio-report-card {
+            margin-top: 26px; background: rgba(6, 14, 10, 0.92); border: 2px solid #2ecc71;
+            border-radius: 16px; padding: 24px;
+        }
+        .bio-report-card h3 { font-size: 1.45rem; color: #fff; margin-bottom: 14px; }
+        .bio-report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+        .bio-rep-kpi { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 14px; text-align: center; }
+        .bio-rep-kpi .big { font-size: 1.55rem; font-weight: 800; color: #fff; }
+        .bio-rep-kpi .lbl { font-size: 0.86rem; color: #94a3b8; margin-top: 4px; }
+
+        @media (max-width: 1024px) {
+            .bio-periods-bar { grid-template-columns: repeat(2, 1fr); }
+            .bio-layout { grid-template-columns: 1fr; }
+            .bio-sidebar { position: static; }
+        }
+        @media (max-width: 640px) {
+            nav { padding: 12px 16px; }
+            .bio-periods-bar { grid-template-columns: 1fr; }
+            .bio-main { padding: 18px 16px; }
+            .encabezado-area h1 { font-size: 1.95rem; }
+        }
+        @media print {
+            nav, .bio-periods-bar, .bio-sidebar, .bio-no-print, .bio-video-block { display: none !important; }
+            body { background: #fff !important; color: #000 !important; }
+            .bio-main, .bio-card, .bio-q-card, .bio-example-box { background: #fff !important; color: #000 !important; border-color: #999 !important; }
+            .bio-card p, .bio-card li, .bio-q-context, .bio-q-stem, .bio-opt, .bio-example-body p, .bio-table td { color: #000 !important; }
         }
     </style>
 </head>
@@ -135,79 +268,72 @@
             <a href="inicio.html" class="logo"><i class="fa-solid fa-microscope"></i> LabVirtual W</a>
             <ul class="menu">
                 <li><a href="inicio.html"><i class="fa-solid fa-house"></i> Inicio</a></li>
+                <li><a href="resultados.html"><i class="fa-solid fa-chart-column"></i> Calificaciones</a></li>
             </ul>
         </nav>
     </header>
 
     <main class="contenedor">
-        
         <div class="encabezado-area">
-            <div class="badge-grado">GRADO ONCE</div>
-            <h1>Explora la <span>Biología</span></h1>
-            <p>Selecciona una unidad temática para comenzar. Descubre cómo la biotecnología y la bioeconomía pueden transformar nuestro entorno.</p>
+            <div class="badge-grado">BIOLOGÍA ACADÉMICA • GRADO 11°</div>
+            <h1>Explora la <span>Biología 11°</span> por Periodos</h1>
+            <p>Teoría estructurada, gráficos vectoriales interactivos, ejemplos aplicados, videos de apoyo, mini-tests de validación y evaluación final de 25 preguntas por periodo con calificación TRI.</p>
         </div>
 
-        <div class="grid-unidades">
+        <!-- 4 PESTAÑAS / TARJETAS DE PERIODOS -->
+        <section class="bio-periods-bar">
+            <button class="bio-period-card active" data-periodo="1" onclick="Bio11Engine.seleccionarPeriodo(1)">
+                <span class="p-tag"><i class="fa-solid fa-cell"></i> PERIODO 1</span>
+                <span class="p-name">Biología Celular, Metabolismo y Fisiología</span>
+                <span class="p-meta">6 subtemas + Macro-Test 25 preg.</span>
+            </button>
+            <button class="bio-period-card" data-periodo="2" onclick="Bio11Engine.seleccionarPeriodo(2)">
+                <span class="p-tag"><i class="fa-solid fa-dna"></i> PERIODO 2</span>
+                <span class="p-name">Genética, Evolución y Ecología</span>
+                <span class="p-meta">7 subtemas + Macro-Test 25 preg.</span>
+            </button>
+            <button class="bio-period-card" data-periodo="3" onclick="Bio11Engine.seleccionarPeriodo(3)">
+                <span class="p-tag"><i class="fa-solid fa-leaf"></i> PERIODO 3</span>
+                <span class="p-name">Alteraciones Ambientales, Indagación y Biomas</span>
+                <span class="p-meta">5 subtemas + Taller + Macro-Test 25</span>
+            </button>
+            <button class="bio-period-card" data-periodo="4" onclick="Bio11Engine.seleccionarPeriodo(4)">
+                <span class="p-tag"><i class="fa-solid fa-earth-americas"></i> PERIODO 4</span>
+                <span class="p-name">Salud Preventiva, Sexualidad y Conservación</span>
+                <span class="p-meta">5 subtemas + Macro-Test 25 preg.</span>
+            </button>
+        </section>
 
-            <!-- ============================================== -->
-            <!-- BLOQUE 1: PRIMER PERIODO                       -->
-            <!-- ============================================== -->
-            <article class="tarjeta-unidad">
-                <div class="unidad-header">
-                    <div class="icono-unidad"><i class="fa-solid fa-leaf"></i></div>
-                    <h2>Primer Periodo</h2>
-                </div>
-                <div class="lista-temas">
-                    <div class="sub-categoria">Próximamente</div>
-                    <p style="color: #aaa; font-size: 0.9rem; padding: 10px;">Aún no hay actividades asignadas para este periodo.</p>
-                </div>
-            </article>
-
-            <!-- ============================================== -->
-            <!-- BLOQUE 2: SEGUNDO PERIODO                      -->
-            <!-- ============================================== -->
-            <article class="tarjeta-unidad">
-                <div class="unidad-header">
-                    <div class="icono-unidad" style="color: #3498db; background: rgba(52, 152, 219, 0.1); border-color: #3498db;"><i class="fa-solid fa-microscope"></i></div>
-                    <h2>Segundo Periodo</h2>
-                </div>
-                <div class="lista-temas">
-                    <div class="sub-categoria">Próximamente</div>
-                    <p style="color: #aaa; font-size: 0.9rem; padding: 10px;">Aún no hay actividades asignadas para este periodo.</p>
-                </div>
-            </article>
-
-            <!-- ============================================== -->
-            <!-- BLOQUE 3: TERCER PERIODO                       -->
-            <!-- ============================================== -->
-            <article class="tarjeta-unidad">
-                <div class="unidad-header">
-                    <div class="icono-unidad" style="color: #f39c12; background: rgba(243, 156, 18, 0.1);"><i class="fa-solid fa-network-wired"></i></div>
-                    <h2>Tercer Periodo</h2>
-                </div>
-                <div class="lista-temas">
-                    <div class="sub-categoria">Actividades</div>
-                    <a href="biologia11_biotecnologia.html" class="tema-enlace" style="background: rgba(243,156,18,0.2); border-color: rgba(243,156,18,0.5);"><i class="fa-solid fa-video icono-tema" style="color: #f39c12;"></i> Taller sobre Biotecnología<i class="fa-solid fa-angle-right"></i></a>
-                </div>
-            </article>
-
-            <!-- ============================================== -->
-            <!-- BLOQUE 4: CUARTO PERIODO                       -->
-            <!-- ============================================== -->
-            <article class="tarjeta-unidad">
-                <div class="unidad-header">
-                    <div class="icono-unidad" style="color: #e67e22; background: rgba(230, 126, 34, 0.1);"><i class="fa-solid fa-earth-americas"></i></div>
-                    <h2>Cuarto Periodo</h2>
-                </div>
-                <div class="lista-temas">
-                    <div class="sub-categoria">Próximamente</div>
-                    <p style="color: #aaa; font-size: 0.9rem; padding: 10px;">Aún no hay actividades asignadas para este periodo.</p>
-                </div>
-            </article>
-
-        </div>
+        <!-- LAYOUT LATERAL + CONTENIDO -->
+        <section class="bio-layout">
+            <aside class="bio-sidebar" id="bio-sidebar"></aside>
+            <article class="bio-main" id="bio-main-content"></article>
+        </section>
     </main>
 
-<script src="auth.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBNjJw7xUyNplALmQBQCapzNzr1C79vTDc",
+            authDomain: "labvirtual-profew.firebaseapp.com",
+            projectId: "labvirtual-profew",
+            storageBucket: "labvirtual-profew.firebasestorage.app",
+            messagingSenderId: "981474222295",
+            appId: "1:981474222295:web:5f413bb53231afc4bb1092"
+        };
+        if (typeof firebase !== 'undefined' && !firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+    </script>
+    <script src="auth.js?v=20261228bio11"></script>
+    <script src="bio11_engine.js?v=20261228bio11"></script>
+    <script src="bio11_p1.js?v=20261228bio11"></script>
+    <script src="bio11_p2.js?v=20261228bio11"></script>
+    <script src="bio11_p3.js?v=20261228bio11"></script>
+    <script src="bio11_p4.js?v=20261228bio11"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            Bio11Engine.init();
+        });
+    </script>
 </body>
 </html>

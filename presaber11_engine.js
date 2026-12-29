@@ -250,7 +250,7 @@ window.PreSaber11Engine = (function () {
         }
     }
 
-    async function guardarEvaluacionFirestore(tituloTema, moduloNum, tipoEval, resultadoTRI, examenId) {
+    async function guardarEvaluacionFirestore(tituloTema, moduloNum, tipoEval, resultadoTRI, examenId, estadoSeguridad = null) {
         const user = getUser();
         if (!user) return { ok: false, motivo: 'no_auth' };
         const db = getDB();
@@ -288,6 +288,14 @@ window.PreSaber11Engine = (function () {
             fecha_texto: new Date().toLocaleDateString('es-CO') + ' ' + new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }),
             fecha: firebase.firestore.FieldValue.serverTimestamp()
         };
+
+        if (estadoSeguridad && (estadoSeguridad.alerta_seguridad || estadoSeguridad.expulsado_por_fuga || estadoSeguridad.salidas_detectadas > 0)) {
+            payload.alerta_seguridad = true;
+            payload.expulsado_por_fuga = Boolean(estadoSeguridad.expulsado_por_fuga);
+            payload.salidas_detectadas = estadoSeguridad.salidas_detectadas || 1;
+            payload.motivo_alerta = estadoSeguridad.motivo_alerta || 'Cambio de pestaña / ventana durante el examen';
+            payload.hora_incidente = estadoSeguridad.hora_incidente || new Date().toLocaleTimeString('es-CO');
+        }
 
         try {
             // Escritura idempotente por examen_id: IMPOSIBLE duplicar el mismo envío
@@ -501,6 +509,7 @@ window.PreSaber11Engine = (function () {
     }
 
     function volverAlHub() {
+        if (window.LabExamenSeguro) window.LabExamenSeguro.desactivar();
         state.esEvaluacionFinal = false;
         document.getElementById('ps-workspace-view').style.display = 'none';
         document.getElementById('ps-hub-view').style.display = 'block';
@@ -510,6 +519,7 @@ window.PreSaber11Engine = (function () {
     }
 
     function cambiarFase(fase) {
+        if (fase !== 'f4' && window.LabExamenSeguro) window.LabExamenSeguro.desactivar();
         state.faseActual = fase;
         document.querySelectorAll('.ps-tab-trigger').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.fase === fase);
@@ -695,6 +705,12 @@ window.PreSaber11Engine = (function () {
             <div id="f4-report-container"></div>
         `;
         montarGraficasPreguntas(seleccion, 'f4');
+        if (window.LabExamenSeguro) {
+            window.LabExamenSeguro.activar({
+                titulo: `Evaluación Formal — Módulo ${String(mod.numero).padStart(2, '0')}: ${mod.titulo}`,
+                onExpulsar: (sec) => calificarFase('f4', true, sec)
+            });
+        }
     }
 
     /* --- EVALUACIÓN FINAL INTEGRADORA (25 PREGUNTAS ALEATORIAS) --- */
@@ -769,6 +785,12 @@ window.PreSaber11Engine = (function () {
         `;
         montarGraficasPreguntas(seleccion25, 'final');
         window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (window.LabExamenSeguro) {
+            window.LabExamenSeguro.activar({
+                titulo: `Evaluación Final Integradora — ${state.area} (${seleccion25.length} Preguntas)`,
+                onExpulsar: (sec) => calificarFase('final', true, sec)
+            });
+        }
     }
 
     function renderTarjetaPregunta(q, idx, prefix, esModelo = false, modoExamenReal = false) {
@@ -877,7 +899,7 @@ window.PreSaber11Engine = (function () {
         `;
     }
 
-    async function calificarFase(prefix) {
+    async function calificarFase(prefix, forzadoPorFuga = false, secForzada = null) {
         const preguntas = state.preguntasActivas[prefix] || [];
         if (!preguntas.length) return;
 
@@ -895,9 +917,14 @@ window.PreSaber11Engine = (function () {
             respuestas.push(sel ? sel.value : null);
         }
 
-        if (sinResponder > 0) {
+        if (!forzadoPorFuga && sinResponder > 0) {
             alert(`Te faltan ${sinResponder} pregunta(s) por responder antes de calificar.`);
             return;
+        }
+
+        const estadoSeg = secForzada || ((prefix === 'f4' || prefix === 'final') && window.LabExamenSeguro ? window.LabExamenSeguro.getEstado() : null);
+        if ((prefix === 'f4' || prefix === 'final') && !forzadoPorFuga && window.LabExamenSeguro) {
+            window.LabExamenSeguro.desactivar();
         }
 
         if (sesion) sesion.enviando = true;
@@ -945,24 +972,30 @@ window.PreSaber11Engine = (function () {
         } else if (prefix === 'f4' && state.moduloActual) {
             const mod = state.moduloActual;
             const titulo = `PreSaber 11 - ${state.area} - Módulo ${String(mod.numero).padStart(2, '0')}: ${mod.titulo}`;
-            const saved = await guardarEvaluacionFirestore(titulo, mod.numero, 'presaber11_formal', res, sesion ? sesion.id : null);
-            estadoGuardadoHtml = saved.ok
+            const saved = await guardarEvaluacionFirestore(titulo, mod.numero, 'presaber11_formal', res, sesion ? sesion.id : null, estadoSeg);
+            const bannerFuga = forzadoPorFuga
+                ? `<div style="margin-top:12px; padding:12px 16px; border-radius:10px; background:rgba(239,68,68,0.18); border:1px solid #ef4444; color:#fecaca; font-weight:700;"><i class="fa-solid fa-triangle-exclamation"></i> EXAMEN CERRADO AUTOMÁTICAMENTE POR SALIDA DE PESTAÑA. Se envió una alerta al docente en Calificaciones.</div>`
+                : '';
+            estadoGuardadoHtml = bannerFuga + (saved.ok
                 ? `<div style="margin-top:14px; padding:12px 16px; border-radius:10px; background:rgba(46,204,113,0.15); border:1px solid #2ecc71; color:#d1fae5; font-weight:600; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                     <span><i class="fa-solid fa-cloud-arrow-up"></i> ¡Evaluación Formal registrada una única vez en Calificaciones (ID: ${sesion ? sesion.id.slice(-6) : 'OK'})!</span>
                     <button class="ps-btn-print" onclick="PreSaber11Engine.cambiarFase('f4')"><i class="fa-solid fa-shuffle"></i> Presentar Nuevo Examen Diferente</button>
                    </div>`
                 : `<div style="margin-top:14px; padding:12px 16px; border-radius:10px; background:rgba(245,158,11,0.15); border:1px solid #f59e0b; color:#fef3c7;">
                     <i class="fa-solid fa-triangle-exclamation"></i> Resultado calculado localmente. Revisa tu conexión para sincronizar.
-                   </div>`;
+                   </div>`);
         } else if (prefix === 'final') {
             const titulo = `PreSaber 11 - ${state.area} - Evaluación Final (${preguntas.length} Preguntas)`;
-            const saved = await guardarEvaluacionFirestore(titulo, 0, 'presaber11_final', res, sesion ? sesion.id : null);
-            estadoGuardadoHtml = saved.ok
+            const saved = await guardarEvaluacionFirestore(titulo, 0, 'presaber11_final', res, sesion ? sesion.id : null, estadoSeg);
+            const bannerFuga = forzadoPorFuga
+                ? `<div style="margin-top:12px; padding:12px 16px; border-radius:10px; background:rgba(239,68,68,0.18); border:1px solid #ef4444; color:#fecaca; font-weight:700;"><i class="fa-solid fa-triangle-exclamation"></i> SIMULACRO FINAL CERRADO POR SALIDA DE PESTAÑA. Se envió una alerta al docente en Calificaciones.</div>`
+                : '';
+            estadoGuardadoHtml = bannerFuga + (saved.ok
                 ? `<div style="margin-top:14px; padding:12px 16px; border-radius:10px; background:rgba(46,204,113,0.15); border:1px solid #2ecc71; color:#d1fae5; font-weight:600; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                     <span><i class="fa-solid fa-cloud-arrow-up"></i> ¡Evaluación Final (${preguntas.length} preguntas) registrada en Calificaciones!</span>
                     <button class="ps-btn-print" onclick="PreSaber11Engine.abrirEvaluacionFinal()"><i class="fa-solid fa-shuffle"></i> Generar Nuevo Simulacro Diferente</button>
                    </div>`
-                : '';
+                : '');
         }
 
         if (sesion) {

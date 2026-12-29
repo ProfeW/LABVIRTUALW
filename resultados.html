@@ -489,6 +489,7 @@
             const promUso = avg(arr.map(x => x._pctUso).filter(v => v !== null));
             const promExp = avg(arr.map(x => x._pctExp).filter(v => v !== null));
             const promInd = avg(arr.map(x => x._pctInd).filter(v => v !== null));
+            const totalAlertas = arr.filter(x => x.alerta_seguridad || x.expulsado_por_fuga).length;
 
             box.innerHTML = `
                 <div class="ps-kpi" style="border-left-color:#a855f7;"><div class="lbl">Exámenes Registrados</div><div class="val">${total}</div></div>
@@ -496,7 +497,20 @@
                 <div class="ps-kpi" style="border-left-color:#38bdf8;"><div class="lbl">Uso Comprensivo</div><div class="val" style="color:#38bdf8;">${total ? promUso + '%' : '—'}</div></div>
                 <div class="ps-kpi" style="border-left-color:#c084fc;"><div class="lbl">Explicación</div><div class="val" style="color:#c084fc;">${total ? promExp + '%' : '—'}</div></div>
                 <div class="ps-kpi" style="border-left-color:#2ecc71;"><div class="lbl">Indagación</div><div class="val" style="color:#2ecc71;">${total ? promInd + '%' : '—'}</div></div>
+                <div class="ps-kpi" style="border-left-color:${totalAlertas > 0 ? '#ef4444' : '#2ecc71'};"><div class="lbl">Alertas Anti-Fuga</div><div class="val" style="color:${totalAlertas > 0 ? '#f87171' : '#2ecc71'};">${totalAlertas}</div></div>
             `;
+        }
+
+        function badgeSeguridadHtml(d) {
+            if (d.expulsado_por_fuga) {
+                const tip = `${d.motivo_alerta || 'Salida de pestaña'} (${d.hora_incidente || ''})`.trim();
+                return `<span title="${tip}" style="display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; font-size:0.74rem; font-weight:800; background:rgba(239,68,68,0.22); color:#fca5a5; border:1px solid #ef4444; white-space:nowrap;"><i class="fa-solid fa-triangle-exclamation"></i> EXPULSADO (${d.salidas_detectadas || 2} salidas)</span>`;
+            }
+            if (d.alerta_seguridad || (d.salidas_detectadas && d.salidas_detectadas > 0)) {
+                const tip = `${d.motivo_alerta || 'Cambio de pestaña'} (${d.hora_incidente || ''})`.trim();
+                return `<span title="${tip}" style="display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; font-size:0.74rem; font-weight:700; background:rgba(245,158,11,0.2); color:#fde68a; border:1px solid #f59e0b; white-space:nowrap;"><i class="fa-solid fa-bell"></i> ${d.salidas_detectadas || 1} alerta</span>`;
+            }
+            return `<span style="color:#2ecc71; font-size:0.76rem; font-weight:600; white-space:nowrap;"><i class="fa-solid fa-shield-check"></i> Normal</span>`;
         }
 
         function barraCompHtml(pct, color) {
@@ -558,6 +572,7 @@
                             <td>${barraCompHtml(d._pctUso, '#38bdf8')}</td>
                             <td>${barraCompHtml(d._pctExp, '#c084fc')}</td>
                             <td>${barraCompHtml(d._pctInd, '#2ecc71')}</td>
+                            <td>${badgeSeguridadHtml(d)}</td>
                             <td style="font-size:0.78rem; color:#94a3b8; white-space:nowrap;">${d._fechaStr}</td>
                         </tr>`;
                     }).join('');
@@ -581,6 +596,7 @@
                                             <th>Uso Comp.</th>
                                             <th>Explicación</th>
                                             <th>Indagación</th>
+                                            <th>Seguridad</th>
                                             <th>Fecha</th>
                                         </tr>
                                     </thead>
@@ -605,15 +621,16 @@
                 'Documento / Usuario', 'Estudiante', 'Área', 'Módulo', 'Intento #',
                 'Puntaje TRI (0-100)', 'Nivel de Desempeño', 'Nota Equivalente (0-5.0)',
                 'Aciertos Totales', 'Uso Comprensivo (%)', 'Explicación de Fenómenos (%)',
-                'Indagación (%)', 'Fecha y Hora'
+                'Indagación (%)', 'Alerta Seguridad', 'Salidas Detectadas', 'Motivo Incidente', 'Fecha y Hora'
             ];
             const filas = [encabezados];
             arr.forEach(d => {
+                const estSeg = d.expulsado_por_fuga ? 'EXPULSADO POR FUGA' : (d.alerta_seguridad ? 'ADVERTENCIA' : 'Normal');
                 filas.push([
                     d.usuario || '', d.nombre || '', d._area, d._modLabel, d._intentoNum || 1,
                     d._tri, d._lvlText, Number(d._nota5), d._aciertos,
                     d._pctUso != null ? d._pctUso : '', d._pctExp != null ? d._pctExp : '',
-                    d._pctInd != null ? d._pctInd : '', d._fechaStr
+                    d._pctInd != null ? d._pctInd : '', estSeg, d.salidas_detectadas || 0, d.motivo_alerta || '', d._fechaStr
                 ]);
             });
 
@@ -702,6 +719,7 @@
                     <td>${d.nombre || d.usuario || 'Desconocido'}</td>
                     <td>${d._subtema}</td>
                     <td><span class="${nc}">${nota.toFixed(1)} / 5.0</span></td>
+                    <td>${badgeSeguridadHtml(d)}</td>
                     <td style="font-size:0.8rem; color:#94a3b8;">${fechaStr}</td>
                 </tr>`);
             });
@@ -712,7 +730,7 @@
                 Object.keys(grupos[asig]).sort().forEach(gr => {
                     html += `<div class="acordeon"><div class="acordeon-header activo" onclick="toggleAcordeon(this)" style="background:rgba(230,126,34,0.22); padding:10px 15px;"><span><i class="fa-solid fa-graduation-cap"></i> ${gr}</span><i class="fa-solid fa-chevron-down"></i></div><div class="acordeon-body abierto">`;
                     Object.keys(grupos[asig][gr]).sort().forEach(tem => {
-                        html += `<div class="acordeon"><div class="acordeon-header activo" onclick="toggleAcordeon(this)" style="background:rgba(52,152,219,0.22); padding:9px 14px; font-size:0.9rem;"><span>${tem}</span><i class="fa-solid fa-chevron-down"></i></div><div class="acordeon-body abierto" style="padding:0;"><div class="table-wrap"><table><thead><tr><th>Estudiante</th><th>Práctica / Evaluación</th><th>Calificación</th><th>Fecha</th></tr></thead><tbody>${grupos[asig][gr][tem].join('')}</tbody></table></div></div></div>`;
+                        html += `<div class="acordeon"><div class="acordeon-header activo" onclick="toggleAcordeon(this)" style="background:rgba(52,152,219,0.22); padding:9px 14px; font-size:0.9rem;"><span>${tem}</span><i class="fa-solid fa-chevron-down"></i></div><div class="acordeon-body abierto" style="padding:0;"><div class="table-wrap"><table><thead><tr><th>Estudiante</th><th>Práctica / Evaluación</th><th>Calificación</th><th>Seguridad</th><th>Fecha</th></tr></thead><tbody>${grupos[asig][gr][tem].join('')}</tbody></table></div></div></div>`;
                     });
                     html += `</div></div>`;
                 });
@@ -724,10 +742,11 @@
         function descargarExcelAcademicas() {
             const arr = window.datosAcademicosFiltrados || [];
             if (!arr.length) return alert('No hay datos académicos para exportar.');
-            const filas = [['Asignatura', 'Grado', 'Tema', 'Subtema', 'Estudiante', 'Nota (5.0)', 'Fecha']];
+            const filas = [['Asignatura', 'Grado', 'Tema', 'Subtema', 'Estudiante', 'Nota (5.0)', 'Alerta Seguridad', 'Salidas', 'Motivo', 'Fecha']];
             arr.forEach(d => {
                 const f = d.fecha && d.fecha.toDate ? d.fecha.toDate().toLocaleString('es-CO') : '';
-                filas.push([d._asignatura, d._grado, d._temaGeneral, d._subtema, d.nombre || d.usuario, Number((parseFloat(d.puntaje) || 0).toFixed(1)), f]);
+                const estSeg = d.expulsado_por_fuga ? 'EXPULSADO POR FUGA' : (d.alerta_seguridad ? 'ADVERTENCIA' : 'Normal');
+                filas.push([d._asignatura, d._grado, d._temaGeneral, d._subtema, d.nombre || d.usuario, Number((parseFloat(d.puntaje) || 0).toFixed(1)), estSeg, d.salidas_detectadas || 0, d.motivo_alerta || '', f]);
             });
             const wb = XLSX.utils.book_new();
             const ws = XLSX.utils.aoa_to_sheet(filas);

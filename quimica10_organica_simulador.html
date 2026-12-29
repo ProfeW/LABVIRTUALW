@@ -2,414 +2,123 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Simulador de Moléculas Pro - LabVirtual W</title>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Simulador de Moléculas PRO (Carbón3D + OrgánicaScan) | LabVirtual W</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+    <link rel="stylesheet" href="presaber11_styles.css?v=20261228acad">
     <style>
-        :root {
-            --color-primario: #00d2ff;
-            --color-secundario: #3a7bd5;
-            --color-fondo: #0f172a;
-            --color-tarjeta: rgba(30, 41, 59, 0.7);
-            --color-texto: #e2e8f0;
-            --color-acento: #f59e0b;
+        .org-top {
+            max-width: 1320px; margin: 18px auto 0; padding: 0 20px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
         }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-        
-        body {
-            background-color: var(--color-fondo); color: var(--color-texto);
-            min-height: 100vh;
-            background-image: 
-                radial-gradient(circle at 15% 50%, rgba(0, 210, 255, 0.08), transparent 25%),
-                radial-gradient(circle at 85% 30%, rgba(58, 123, 213, 0.08), transparent 25%);
-            background-attachment: fixed;
-            display: flex; flex-direction: column; align-items: center; padding: 20px;
+        .org-back {
+            display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 10px;
+            text-decoration: none; background: rgba(0, 242, 254, 0.12); color: #00f2fe;
+            border: 1px solid rgba(0, 242, 254, 0.35); font-weight: 700; font-size: 0.86rem;
         }
-
-        .nav-superior { width: 100%; max-width: 1400px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
-        .btn-volver { color: #4facfe; text-decoration: none; font-weight: 600; transition: 0.3s; }
-        .btn-volver:hover { color: #fff; transform: translateX(-5px); }
-
-        /* Contenedor expandido para aprovechar la pantalla */
-        .contenedor {
-            width: 100%; max-width: 1400px; 
-            background: var(--color-tarjeta); backdrop-filter: blur(15px);
-            border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.05);
-            padding: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-            margin-bottom: 40px;
+        .org-switcher {
+            max-width: 1320px; margin: 16px auto 0; padding: 0 20px;
+            display: flex; gap: 12px; flex-wrap: wrap;
         }
-
-        h1 { font-size: 2.5rem; text-align: center; margin-bottom: 20px; background: -webkit-linear-gradient(135deg, #00d2ff, #3a7bd5); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        p { font-size: 1.05rem; line-height: 1.6; margin-bottom: 20px; color: #cbd5e1; text-align: center;}
-
-        /* SIMULADOR V2 UI */
-        .toolbar {
-            display: flex; flex-wrap: wrap; gap: 8px; background: rgba(15, 23, 42, 0.9);
-            padding: 15px; border-radius: 10px; margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.1);
-            align-items: center; justify-content: center;
+        .org-tab {
+            flex: 1; min-width: 260px; padding: 14px 20px; border-radius: 14px; cursor: pointer;
+            background: rgba(15, 23, 42, 0.85); color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.12); font-family: 'Poppins', sans-serif;
+            font-size: 0.96rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px;
+            transition: 0.25s;
         }
-        
-        .toolbar-group {
-            display: flex; gap: 5px; border-right: 2px solid rgba(255,255,255,0.1); padding-right: 15px; margin-right: 5px;
-            flex-wrap: wrap; justify-content: center;
+        .org-tab.active {
+            background: linear-gradient(135deg, rgba(0, 242, 254, 0.22), rgba(168, 85, 247, 0.22));
+            color: #fff; border-color: #00f2fe; box-shadow: 0 8px 25px rgba(0, 242, 254, 0.2);
         }
-        .toolbar-group:last-child { border-right: none; }
-
-        .tool-btn {
-            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); color: #fff;
-            min-width: 40px; height: 40px; border-radius: 8px; cursor: grab; display: flex; justify-content: center; align-items: center;
-            font-size: 1.1rem; font-weight: bold; transition: 0.2s; user-select: none; padding: 0 10px;
+        .org-stage-wrap {
+            max-width: 1320px; margin: 16px auto 50px; padding: 24px;
+            background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(0, 242, 254, 0.22);
+            border-radius: 18px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
         }
-        .tool-btn:hover { background: rgba(0, 210, 255, 0.2); border-color: var(--color-primario); transform: scale(1.05); }
-        .tool-btn:active { cursor: grabbing; transform: scale(0.95); }
-
-        /* Cuadrícula basada en celdas (Cell-based grid) - Más pequeña y ancha */
-        .pizarra-grid {
-            display: grid;
-            grid-template-columns: repeat(20, 1fr); /* 20 columnas */
-            gap: 1px;
-            background: rgba(255,255,255,0.1);
-            padding: 1px;
-            border-radius: 10px;
-            border: 2px solid var(--color-primario);
-            margin-bottom: 20px;
-            overflow-x: auto;
-            max-height: 60vh;
-            overflow-y: auto;
-        }
-
-        .celda-grid {
-            background: rgba(15, 23, 42, 0.8);
-            aspect-ratio: 1; /* Cuadrados perfectos */
-            min-width: 32px; /* Celdas más pequeñas */
-            display: flex; justify-content: center; align-items: center;
-            position: relative;
-        }
-        .celda-grid:hover { background: rgba(0, 210, 255, 0.1); }
-        .celda-grid.drag-over { background: rgba(0, 210, 255, 0.3); border: 1px dashed var(--color-primario); }
-
-        .celda-input {
-            width: 100%; height: 100%;
-            background: transparent; border: none;
-            color: #fff; font-size: 1rem; font-weight: bold; font-family: monospace;
-            text-align: center; outline: none;
-            padding: 0; margin: 0;
-            transition: 0.1s;
-        }
-        .celda-input:focus { background: rgba(0, 210, 255, 0.15); box-shadow: inset 0 0 5px var(--color-primario); }
-        
-        /* Efectos visuales para los enlaces */
-        .celda-input[value="-"], .celda-input[value="—"] { color: #f59e0b; }
-        .celda-input[value="|"] { color: #f59e0b; }
-        .celda-input[value="="] { color: #a855f7; }
-        .celda-input[value="||"] { color: #a855f7; }
-        .celda-input[value="="] { color: #10b981; }
-        
-        .btn {
-            background: linear-gradient(135deg, var(--color-primario), var(--color-secundario)); color: #fff;
-            border: none; padding: 12px 25px; border-radius: 30px; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: 0.3s;
-            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-        }
-        .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0, 210, 255, 0.3); }
-        .btn.danger { background: linear-gradient(135deg, #ef4444, #b91c1c); }
-        .btn.danger:hover { box-shadow: 0 10px 20px rgba(239, 68, 68, 0.3); }
-
-        /* OVERLAY LOADING */
-        #overlay-loading {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.9); z-index: 2000; justify-content: center; align-items: center; flex-direction: column;
-        }
-        .spinner { border: 5px solid rgba(255,255,255,0.1); border-top: 5px solid var(--color-primario); border-radius: 50%; width: 60px; height: 60px; animation: spin 1s linear infinite; margin-bottom: 20px;}
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        
-        #pantalla-resultados { display: none; text-align: center; margin-top: 20px; }
-        .feedback-box { background: rgba(243, 156, 18, 0.1); border-left: 4px solid var(--color-acento); padding: 20px; text-align: left; border-radius: 8px; margin: 20px 0; font-size: 1.05rem; line-height: 1.6;}
+        @media (max-width: 768px) { .org-stage-wrap { padding: 14px; margin: 12px 10px 40px; } }
     </style>
 </head>
 <body>
+    <header>
+        <nav class="ps-nav">
+            <a href="inicio.html" class="logo"><i class="fa-solid fa-flask"></i> LabVirtual W</a>
+            <ul class="menu">
+                <li><a href="inicio.html"><i class="fa-solid fa-house"></i> Inicio</a></li>
+                <li><a href="quimica_10.html"><i class="fa-solid fa-atom"></i> Química 10°</a></li>
+                <li><a href="quimica_11.html"><i class="fa-solid fa-dna"></i> Química 11°</a></li>
+            </ul>
+        </nav>
+    </header>
 
-    <div class="nav-superior">
-        <a href="quimica10_organica_alquinos.html" class="btn-volver"><i class="fa-solid fa-arrow-left"></i> Volver a Alquinos</a>
-        <a href="quimica_10.html" class="btn-volver">Volver al Menú Principal <i class="fa-solid fa-home"></i></a>
+    <div class="org-top">
+        <a href="quimica_10.html" class="org-back"><i class="fa-solid fa-arrow-left"></i> Volver a Química 10°</a>
+        <a href="quimica_11.html" class="org-back" style="color:#c084fc; border-color:rgba(168,85,247,0.4); background:rgba(168,85,247,0.12);"><i class="fa-solid fa-dna"></i> Ir a Química 11°</a>
     </div>
 
-    <main class="contenedor">
-        <h1>Simulador de Moléculas Pro</h1>
-        <p>Selecciona una casilla y escribe con tu teclado, o dale <strong>clic a un botón de la barra</strong> para que el elemento aparezca en la casilla seleccionada. También puedes arrastrarlos y fusionar átomos (ej. C + H + 3 = CH3).</p>
+    <div class="org-switcher">
+        <button class="org-tab active" id="tab-m13" onclick="montarOrganica(13)">
+            <i class="fa-solid fa-hexagon-nodes" style="color:#00f2fe;"></i> Carbón3D PRO: Alcanos, Alquenos, Alquinos y Cíclicos (1–15 C)
+        </button>
+        <button class="org-tab" id="tab-m14" onclick="montarOrganica(14)">
+            <i class="fa-solid fa-vial-circle-check" style="color:#c084fc;"></i> OrgánicaScan PRO: Alcoholes, Cetonas, Aldehídos, Ácidos y Nitrogenados
+        </button>
+    </div>
 
-        <div style="background: rgba(0, 210, 255, 0.1); padding: 15px; border-radius: 10px; border: 1px solid rgba(0, 210, 255, 0.3); margin-bottom: 20px;">
-            <h3 style="color: var(--color-primario); margin-bottom: 10px; text-align: center; font-size: 1.2rem;">Tu Reto Actual:</h3>
-            <div style="font-size: 2rem; font-family: monospace; font-weight: bold; color: #fff; text-align: center;" id="reto-nombre">2-metil-1-buteno</div>
-            <button class="btn" style="padding: 5px 15px; font-size: 0.9rem; margin-top: 15px; display: block; margin-left: auto; margin-right: auto;" onclick="generarRetoAleatorio()">Cambiar Reto</button>
-        </div>
-        
-        <!-- BARRA DE HERRAMIENTAS -->
-        <div class="toolbar" id="toolbar">
-            <div class="toolbar-group">
-                <div class="tool-btn" draggable="true" data-value="CH3" title="Grupo Metilo">CH3</div>
-                <div class="tool-btn" draggable="true" data-value="CH2" title="Metileno">CH2</div>
-                <div class="tool-btn" draggable="true" data-value="CH" title="Metino">CH</div>
-            </div>
-            
-            <div class="toolbar-group">
-                <div class="tool-btn" draggable="true" data-value="C" title="Carbono">C</div>
-                <div class="tool-btn" draggable="true" data-value="H" title="Hidrógeno">H</div>
-                <div class="tool-btn" draggable="true" data-value="O" title="Oxígeno">O</div>
-                <div class="tool-btn" draggable="true" data-value="3" title="Subíndice 3">3</div>
-                <div class="tool-btn" draggable="true" data-value="2" title="Subíndice 2">2</div>
-            </div>
-
-            <div class="toolbar-group">
-                <div class="tool-btn" draggable="true" data-value="-" title="Enlace Simple Horizontal">—</div>
-                <div class="tool-btn" draggable="true" data-value="|" title="Enlace Simple Vertical">|</div>
-                <div class="tool-btn" draggable="true" data-value="=" title="Enlace Doble Horizontal">=</div>
-                <div class="tool-btn" draggable="true" data-value="||" title="Enlace Doble Vertical">||</div>
-                <div class="tool-btn" draggable="true" data-value="=" title="Enlace Triple">=</div>
-            </div>
-        </div>
-
-        <div style="display:flex; justify-content:flex-end; margin-bottom: 10px;">
-            <button class="btn danger" style="padding: 5px 15px; font-size: 0.9rem;" onclick="limpiarPizarra()"><i class="fa-solid fa-trash"></i> Limpiar Cuadrícula</button>
-        </div>
-
-        <!-- CUADRÍCULA -->
-        <div class="pizarra-grid" id="lienzo">
-            <!-- Se generará vía JS (15 filas x 20 columnas para más espacio) -->
-        </div>
-
-        <button class="btn" style="width: 100%; font-size: 1.2rem; padding: 15px;" id="btn-evaluar" onclick="evaluarConIA()"><i class="fa-solid fa-robot"></i> Evaluar mi Molécula con IA</button>
-
-        <!-- Resultados IA -->
-        <div id="pantalla-resultados">
-            <h2><i class="fa-solid fa-ranking-star" style="color: var(--color-primario);"></i> Resultados de la Evaluación</h2>
-            <div class="feedback-box">
-                <strong style="color: var(--color-primario); display: block; margin-bottom: 10px;"><i class="fa-solid fa-comment-dots"></i> Análisis de la IA:</strong>
-                <span id="mensaje-feedback"></span>
-            </div>
-            <button class="btn" onclick="document.getElementById('pantalla-resultados').style.display='none'; generarRetoAleatorio(); limpiarPizarra();"><i class="fa-solid fa-rotate-right"></i> Intentar Nuevo Reto</button>
-        </div>
+    <main class="org-stage-wrap">
+        <div id="org-sim-container"></div>
     </main>
 
-    <!-- PANTALLA DE CARGA -->
-    <div id="overlay-loading">
-        <div class="spinner"></div>
-        <div style="color: #fff; font-size: 1.2rem; text-align: center; max-width: 80%;">La IA está leyendo tu cuadrícula y comprobando los enlaces...</div>
-    </div>
-
     <script>
-        // BANCO DE 100 MOLÉCULAS (Alcanos, Alquenos, Alquinos)
-        const retos = [
-            // Alcanos Lineales y Ramificados
-            "metano", "etano", "propano", "butano", "pentano", "hexano", "heptano", "octano", "nonano", "decano",
-            "2-metilpropano", "2-metilbutano", "3-metilpentano", "2,2-dimetilpropano", "2,3-dimetilbutano",
-            "2,4-dimetilpentano", "3-etilpentano", "2,2,4-trimetilpentano", "3-etil-2-metilhexano", "4-propilheptano",
-            "3,3-dimetilpentano", "3,4-dimetilhexano", "2,2,3,3-tetrametilbutano", "3-etil-3-metilpentano", "2-metilhexano",
-            "3-metilheptano", "2,5-dimetilhexano", "2,2-dimetilpentano", "2,3,4-trimetilpentano", "3-etil-2,4-dimetilpentano",
-            "4-etil-2-metilheptano", "5-propilnonano", "4-isopropilheptano", "4-etil-3,4-dimetiloctano", "2-metiloctano",
-            "3-etil-4-metilhexano", "2,3-dimetilpentano", "2,4-dimetilhexano", "3,5-dimetilheptano", "2,2,3-trimetilbutano",
-            // Alquenos
-            "eteno", "propeno", "1-buteno", "2-buteno", "1-penteno", "2-penteno", "1-hexeno", "2-hexeno", "3-hexeno", "1-hepteno",
-            "2-metilpropeno", "2-metil-1-buteno", "2-metil-2-buteno", "3-metil-1-buteno", "2,3-dimetil-2-buteno",
-            "1,3-butadieno", "1,4-pentadieno", "2-metil-1,3-butadieno", "3-metil-1-penteno", "4-metil-2-penteno",
-            "2-etil-1-buteno", "3,3-dimetil-1-buteno", "2,4-dimetil-2-penteno", "3-etil-2-penteno", "1,3,5-hexatrieno",
-            "1-octeno", "2-noneno", "3-deceno", "4-metil-1-hexeno", "2,3-dimetil-1-penteno",
-            "4,4-dimetil-2-penteno", "3-etil-3-hexeno", "2,5-dimetil-3-hexeno", "2-metil-1,4-pentadieno", "1,5-hexadieno",
-            // Alquinos
-            "etino", "propino", "1-butino", "2-butino", "1-pentino", "2-pentino", "1-hexino", "2-hexino", "3-hexino", "1-heptino",
-            "3-metil-1-butino", "4-metil-1-pentino", "4,4-dimetil-1-pentino", "3,3-dimetil-1-butino", "4-metil-2-pentino",
-            "3-etil-1-pentino", "5-metil-2-hexino", "1,3-butadiino", "1,4-pentadiino", "2,5-dimetil-3-hexino",
-            "1-octino", "2-nonino", "3-decino", "5-etil-3-heptino", "4,5-dimetil-2-hexino",
-            "3-propil-1-hexino", "3-etil-4-metil-1-pentino", "3,3-dietil-1-pentino", "6-metil-3-heptino", "1,5-hexadiino"
-        ];
-        
-        function generarRetoAleatorio() {
-            const reto = retos[Math.floor(Math.random() * retos.length)];
-            document.getElementById('reto-nombre').innerText = reto;
-        }
-
-        // GENERAR GRID (15 filas x 20 columnas)
-        const lienzo = document.getElementById('lienzo');
-        const numFilas = 15;
-        const numCols = 20;
-
-        let lastFocusedCell = null; // Para guardar la última celda seleccionada
-
-        function inicializarPizarra() {
-            lienzo.innerHTML = '';
-            for (let r = 0; r < numFilas; r++) {
-                for (let c = 0; c < numCols; c++) {
-                    const celda = document.createElement('div');
-                    celda.className = 'celda-grid';
-                    
-                    const input = document.createElement('input');
-                    input.type = 'text';
-                    input.className = 'celda-input';
-                    input.maxLength = 5;
-                    input.dataset.row = r;
-                    input.dataset.col = c;
-                    
-                    // Rastrear la última celda enfocada
-                    input.addEventListener('focus', () => { lastFocusedCell = input; });
-                    
-                    // Asegurar que al salir del input formatee algunos caracteres especiales
-                    input.addEventListener('change', (e) => {
-                        let val = e.target.value.toUpperCase();
-                        val = val.replace(/2/g, "2").replace(/3/g, "3").replace(/4/g, "4");
-                        e.target.value = val;
-                    });
-
-                    celda.appendChild(input);
-                    lienzo.appendChild(celda);
-
-                    // Configurar Eventos de Drag & Drop por celda
-                    celda.addEventListener('dragover', (e) => {
-                        e.preventDefault();
-                        celda.classList.add('drag-over');
-                    });
-                    
-                    celda.addEventListener('dragleave', () => {
-                        celda.classList.remove('drag-over');
-                    });
-
-                    celda.addEventListener('drop', (e) => {
-                        e.preventDefault();
-                        celda.classList.remove('drag-over');
-                        const dataVal = e.dataTransfer.getData('value');
-                        if (!dataVal) return;
-                        insertarValorEnInput(input, dataVal);
-                        input.focus(); // Selecciona la celda tras soltar
-                    });
-                }
-            }
-        }
-
-        function insertarValorEnInput(input, dataVal) {
-            let currentVal = input.value;
-            // Si arrastran un grupo armado o un enlace, reemplaza si está vacío, o sobrescribe
-            if(dataVal.length > 1 || ['-','|','=','||','='].includes(dataVal)){
-                let valAInsertar = dataVal.replace("3", "3").replace("2", "2");
-                input.value = valAInsertar;
-            } 
-            // Lógica incremental (C + H + 3)
-            else {
-                let appendChar = dataVal;
-                if (dataVal === '3') appendChar = '3';
-                if (dataVal === '2') appendChar = '2';
-                input.value = currentVal + appendChar;
-            }
-        }
-
-        function limpiarPizarra() {
-            document.querySelectorAll('.celda-input').forEach(inp => inp.value = '');
-            lastFocusedCell = null;
-        }
-
-        // Configurar botones de la barra de herramientas
-        document.querySelectorAll('.tool-btn').forEach(item => {
-            // Drag and Drop support
-            item.addEventListener('dragstart', (e) => {
-                e.dataTransfer.setData('value', item.getAttribute('data-value'));
-            });
-            
-            // Clic support: Inserta en la última celda enfocada
-            item.addEventListener('click', () => {
-                if(lastFocusedCell) {
-                    const dataVal = item.getAttribute('data-value');
-                    insertarValorEnInput(lastFocusedCell, dataVal);
-                    // Opcional: mover el foco a la celda de la derecha automáticamente
-                    // let col = parseInt(lastFocusedCell.dataset.col);
-                    // let row = parseInt(lastFocusedCell.dataset.row);
-                    // if(col < numCols - 1) {
-                    //     let nextCell = document.querySelector(`.celda-input[data-row="${row}"][data-col="${col+1}"]`);
-                    //     if(nextCell) { nextCell.focus(); }
-                    // }
-                } else {
-                    // Si no hay celda seleccionada, le damos un aviso visual
-                    alert("Primero dale clic a un cuadrito de la pizarra donde quieras insertar el elemento.");
-                }
-            });
-        });
-
-        // INIT
-        generarRetoAleatorio();
-        inicializarPizarra();
-
-        // EVALUACIÓN IA
-        const API_KEY_OBFUSCATED = "UXdfSVl3RkEyRmZFYUN3bGo0RHJ3VzE0YjVrc2ZSc1d4MkM4SkkwSHludEo2TlI4YkEuUUE=";
-        function getApiKey() {
-            try { return atob(API_KEY_OBFUSCATED).split("").reverse().join(""); } 
-            catch (e) { return ""; }
-        }
-
-        async function evaluarConIA() {
-            const reto = document.getElementById('reto-nombre').innerText;
-            const celdas = document.querySelectorAll('.celda-input');
-            let estructuraMatriz = [];
-            
-            // Recopilar solo celdas con contenido
-            celdas.forEach(inp => {
-                if (inp.value.trim() !== '') {
-                    estructuraMatriz.push({
-                        fila: parseInt(inp.dataset.row),
-                        columna: parseInt(inp.dataset.col),
-                        valor: inp.value.trim()
-                    });
-                }
-            });
-
-            if(estructuraMatriz.length === 0) {
-                alert("La cuadrícula está vacía. Escribe o selecciona los elementos en las casillas para formar la molécula."); return;
-            }
-
-            document.getElementById('overlay-loading').style.display = 'flex';
-            document.getElementById('btn-evaluar').disabled = true;
-
-            const promptText = `
-Eres un profesor de química orgánica riguroso. Un estudiante ha dibujado una molécula en una cuadrícula intentando formar el compuesto: "${reto}".
-Aquí tienes la matriz de posiciones (Fila, Columna) y el contenido de cada celda:
-${JSON.stringify(estructuraMatriz, null, 2)}
-
-Analiza las conexiones asumiendo que celdas adyacentes están enlazadas a través de los símbolos de enlace (-, |, =, ||, =). 
-- Verifica si la cadena principal corresponde al nombre "${reto}".
-- Verifica si los radicales están en la posición correcta.
-- Verifica si se cumple la tetravalencia (un carbono 'C' debe tener 4 enlaces en total sumando hidrógenos y enlaces a otros carbonos). 
-
-Si es correcta (estructuralmente, no importa si rotó la molécula entera mientras sea la misma IUPAC), felicítalo con entusiasmo.
-Si es incorrecta, indícale amablemente su error (por ejemplo, "El carbono en la fila 3 columna 4 tiene 5 enlaces", o "Te faltó el doble enlace"). Sé breve y conciso (máximo 4 oraciones). No uses formato Markdown complejo en tu respuesta.
-`;
-
-            const apiKey = getApiKey();
-            const aiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-
-            try {
-                const responseAI = await fetch(aiEndpoint, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: promptText }] }],
-                        generationConfig: { temperature: 0.2 }
-                    })
-                });
-
-                if (!responseAI.ok) throw new Error("Fallo en la API");
-                const dataAI = await responseAI.json();
-                const respuesta = dataAI.candidates[0].content.parts[0].text;
-                
-                document.getElementById('mensaje-feedback').innerText = respuesta;
-                document.getElementById('pantalla-resultados').style.display = 'block';
-
-            } catch (error) {
-                console.error("Error IA:", error);
-                alert("Hubo un error de conexión con la IA evaluadora. Revisa tu conexión a internet.");
-            } finally {
-                document.getElementById('overlay-loading').style.display = 'none';
-                document.getElementById('btn-evaluar').disabled = false;
-            }
-        }
+        window.PreSaber11Engine = {
+            _mods: {},
+            registrarModulo: function (area, num, data) { this._mods[Number(num)] = data; }
+        };
     </script>
+    <script src="presaber11_q_m13.js?v=20261228acad"></script>
+    <script src="presaber11_q_m14.js?v=20261228acad"></script>
+    <script>
+        function montarOrganica(num) {
+            document.getElementById('tab-m13').classList.toggle('active', num === 13);
+            document.getElementById('tab-m14').classList.toggle('active', num === 14);
+            const cont = document.getElementById('org-sim-container');
+            const mod = window.PreSaber11Engine._mods[num];
+            if (!mod || !mod.fase2) {
+                cont.innerHTML = `<div style="text-align:center; padding:40px; color:#fca5a5;">Error cargando el simulador.</div>`;
+                return;
+            }
+            const f2 = mod.fase2;
+            cont.innerHTML = `
+                <div class="ps-sim-modebar">
+                    <div>
+                        <h2 style="font-size:1.3rem; color:#fff;"><i class="fa-solid fa-flask-vial" style="color:var(--neon-cyan)"></i> ${f2.titulo}</h2>
+                        <p style="font-size:0.85rem; color:var(--text-secondary); margin-top:4px;">${f2.descripcion}</p>
+                    </div>
+                    <div class="ps-mode-pills">
+                        <button class="ps-mode-pill active" id="btn-sim-libre"><i class="fa-solid fa-sliders"></i> Laboratorio Libre</button>
+                        <button class="ps-mode-pill" id="btn-sim-reto"><i class="fa-solid fa-trophy"></i> Reto Evaluable (Infinito)</button>
+                    </div>
+                </div>
+                <div id="ps-sim-stage"></div>
+            `;
+            const stage = document.getElementById('ps-sim-stage');
+            const btnLibre = document.getElementById('btn-sim-libre');
+            const btnReto = document.getElementById('btn-sim-reto');
+            const api = f2.render(stage);
+            btnLibre.onclick = () => {
+                btnLibre.classList.add('active'); btnReto.classList.remove('active');
+                if (api && typeof api.setMode === 'function') api.setMode('libre');
+            };
+            btnReto.onclick = () => {
+                btnReto.classList.add('active'); btnLibre.classList.remove('active');
+                if (api && typeof api.setMode === 'function') api.setMode('reto');
+            };
+        }
+
+        const p = new URLSearchParams(window.location.search);
+        montarOrganica(p.get('tab') === 'funcionales' ? 14 : 13);
+    </script>
+    <script src="auth.js?v=20261228seg"></script>
 </body>
 </html>

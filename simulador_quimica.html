@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Cyber-Lab Química Académica | LabVirtual W</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="presaber11_styles.css?v=20261228acad">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .acad-topbar {
+            max-width: 1320px; margin: 18px auto 0; padding: 0 20px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+        }
+        .acad-back-btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 8px 16px; border-radius: 10px; text-decoration: none;
+            background: rgba(0, 242, 254, 0.12); color: #00f2fe;
+            border: 1px solid rgba(0, 242, 254, 0.35); font-weight: 700; font-size: 0.86rem;
+        }
+        .acad-back-btn:hover { background: rgba(0, 242, 254, 0.24); }
+        .acad-select-sim {
+            padding: 9px 14px; border-radius: 10px; background: #0f172a; color: #fff;
+            border: 1px solid rgba(168, 85, 247, 0.5); font-family: 'Poppins', sans-serif;
+            font-size: 0.88rem; font-weight: 600; min-width: 280px; cursor: pointer;
+        }
+        .acad-stage-wrap {
+            max-width: 1320px; margin: 16px auto 50px; padding: 24px;
+            background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(0, 242, 254, 0.22);
+            border-radius: 18px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        }
+        @media (max-width: 768px) { .acad-stage-wrap { padding: 14px; margin: 12px 10px 40px; } }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="ps-nav">
+            <a href="inicio.html" class="logo"><i class="fa-solid fa-flask"></i> LabVirtual W</a>
+            <ul class="menu">
+                <li><a href="inicio.html"><i class="fa-solid fa-house"></i> Inicio</a></li>
+                <li><a href="quimica_9.html"><i class="fa-solid fa-9"></i> Química 9°</a></li>
+                <li><a href="quimica_10.html"><i class="fa-solid fa-atom"></i> Química 10°</a></li>
+                <li><a href="quimica_11.html"><i class="fa-solid fa-dna"></i> Química 11°</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="acad-topbar">
+        <a id="acad-back" href="quimica_10.html" class="acad-back-btn">
+            <i class="fa-solid fa-arrow-left"></i> Volver al Menú de Química
+        </a>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span style="font-size:0.82rem; color:#94a3b8; font-weight:700;"><i class="fa-solid fa-microchip" style="color:#a855f7;"></i> Cambiar Simulador Cyber-Lab:</span>
+            <select id="acad-sim-select" class="acad-select-sim"></select>
+        </div>
+    </div>
+
+    <main class="acad-stage-wrap">
+        <div id="acad-sim-container">
+            <div style="text-align:center; padding:60px; color:#94a3b8;">
+                <i class="fa-solid fa-spinner fa-spin" style="font-size:2rem; color:#00f2fe;"></i>
+                <p style="margin-top:12px;">Cargando Simulador Cyber-Lab...</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="presaber11_quimica_modulos.js?v=20261228acad"></script>
+    <script>
+        window.PreSaber11Engine = {
+            _mods: {},
+            registrarModulo: function (area, num, data) {
+                this._mods[Number(num)] = data;
+            }
+        };
+
+        const params = new URLSearchParams(window.location.search);
+        const grado = params.get('grado') || '10';
+        let modNum = Math.min(15, Math.max(1, parseInt(params.get('mod') || '1', 10) || 1));
+
+        const backMap = {
+            '9': { href: 'quimica_9.html', lbl: 'Volver a Química 9°' },
+            '10': { href: 'quimica_10.html', lbl: 'Volver a Química 10°' },
+            '11': { href: 'quimica_11.html', lbl: 'Volver a Química 11°' }
+        };
+        const backInfo = backMap[grado] || backMap['10'];
+        const backEl = document.getElementById('acad-back');
+        backEl.href = backInfo.href;
+        backEl.innerHTML = `<i class="fa-solid fa-arrow-left"></i> ${backInfo.lbl}`;
+
+        const sel = document.getElementById('acad-sim-select');
+        const catalogo = window.PRESABER11_QUIMICA_MODULOS || [];
+        sel.innerHTML = catalogo.map(m =>
+            `<option value="${m.numero}" ${m.numero === modNum ? 'selected' : ''}>${String(m.numero).padStart(2, '0')}. ${m.titulo}</option>`
+        ).join('');
+
+        sel.onchange = () => {
+            modNum = Number(sel.value);
+            const url = new URL(window.location.href);
+            url.searchParams.set('mod', String(modNum));
+            window.history.replaceState({}, '', url.toString());
+            cargarSimulador(modNum);
+        };
+
+        function cargarSimulador(num) {
+            const cont = document.getElementById('acad-sim-container');
+            cont.innerHTML = `<div style="text-align:center; padding:60px; color:#94a3b8;"><i class="fa-solid fa-spinner fa-spin" style="font-size:2rem; color:#00f2fe;"></i><p style="margin-top:12px;">Cargando Simulador #${num}...</p></div>`;
+
+            const renderizar = () => {
+                const mod = window.PreSaber11Engine._mods[num];
+                if (!mod || !mod.fase2 || typeof mod.fase2.render !== 'function') {
+                    cont.innerHTML = `<div style="text-align:center; padding:50px; color:#fca5a5;">No se pudo cargar el simulador #${num}.</div>`;
+                    return;
+                }
+                const f2 = mod.fase2;
+                document.title = `${f2.titulo} | LabVirtual W`;
+                cont.innerHTML = `
+                    <div class="ps-sim-modebar">
+                        <div>
+                            <h2 style="font-size:1.35rem; color:#fff;"><i class="fa-solid fa-flask-vial" style="color:var(--neon-cyan)"></i> ${f2.titulo}</h2>
+                            <p style="font-size:0.86rem; color:var(--text-secondary); margin-top:4px;">${f2.descripcion}</p>
+                        </div>
+                        <div class="ps-mode-pills">
+                            <button class="ps-mode-pill active" id="btn-sim-libre"><i class="fa-solid fa-sliders"></i> Laboratorio Libre</button>
+                            <button class="ps-mode-pill" id="btn-sim-reto"><i class="fa-solid fa-trophy"></i> Reto Evaluable (Infinito)</button>
+                        </div>
+                    </div>
+                    <div id="ps-sim-stage"></div>
+                `;
+                const stage = document.getElementById('ps-sim-stage');
+                const btnLibre = document.getElementById('btn-sim-libre');
+                const btnReto = document.getElementById('btn-sim-reto');
+                const api = f2.render(stage);
+                btnLibre.onclick = () => {
+                    btnLibre.classList.add('active'); btnReto.classList.remove('active');
+                    if (api && typeof api.setMode === 'function') api.setMode('libre');
+                };
+                btnReto.onclick = () => {
+                    btnReto.classList.add('active'); btnLibre.classList.remove('active');
+                    if (api && typeof api.setMode === 'function') api.setMode('reto');
+                };
+            };
+
+            if (window.PreSaber11Engine._mods[num]) {
+                renderizar();
+                return;
+            }
+            const sc = document.createElement('script');
+            sc.src = `presaber11_q_m${String(num).padStart(2, '0')}.js?v=${Date.now()}`;
+            sc.onload = renderizar;
+            sc.onerror = () => {
+                cont.innerHTML = `<div style="text-align:center; padding:50px; color:#fca5a5;">Error al descargar el módulo del simulador. Verifica tu conexión.</div>`;
+            };
+            document.body.appendChild(sc);
+        }
+
+        cargarSimulador(modNum);
+    </script>
+    <script src="auth.js?v=20261228seg"></script>
+</body>
+</html>
+
